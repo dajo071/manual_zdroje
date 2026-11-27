@@ -1,0 +1,39 @@
+/* Tlač: A4, bez navigácie, bez interaktívnych prvkov; vyplnené polia sa tlačia ako rámčeky s textom. */
+@page { size: A4; margin: 16mm 14mm; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff !important; color: #000; font-size: 10.5pt; line-height: 1.5; }
+.topbar, .side, .scrim, .toast, .skip, .pager, .finish, .toc, .no-print, .ws-bar, .copybox .btn, .btn-row, button, .tabs, .ptool { display: none !important; }
+main { margin: 0 !important; padding: 0 !important; min-height: 0 !important; }
+.page { max-width: none; }
+.hero { margin: 0 0 12mm; padding: 10mm; }
+.hero-art { display: none; }
+h1 { font-size: 22pt; }
+h2 { font-size: 15pt; margin-top: 8mm; }
+h3 { font-size: 12pt; margin-top: 6mm; }
+h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+.sec, .example, .callout, .card, .compare > div, .task, .prompt, .tool, .mq, figure.fig, .crit, .verdict, .copybox, tr, .remember, .src-item { break-inside: avoid; page-break-inside: avoid; }
+.sec { margin-top: 7mm; }
+.module, .print-module { break-before: page; page-break-before: always; }
+.print-module:first-of-type { break-before: auto; page-break-before: auto; }
+.tbl-wrap { overflow: visible; border-width: 1px; }
+table { font-size: 9pt; }
+.callout, .example, .compare > div, .task, .prompt, .tool, .mq, .widget, figure.fig, .card, .tbl-wrap { border-width: 1px; }
+.callout { background: #fff !important; border-left-width: 4px; }
+.remember { background: #fff !important; color: #000; border: 2px solid #002D72; }
+.remember li svg { color: #002D72; }
+.remember a { color: #000; }
+.tool > .tb, .acc > .ab { display: block !important; }
+details > summary { list-style: none; }
+details .chev { display: none; }
+.field-print { display: block; min-height: 2.8cm; border: 1px solid #777; padding: 4px 6px; margin-top: 3px; white-space: pre-wrap; }
+textarea, input[type=text], input[type=search], input[type=date], select { display: none !important; }
+.pf-box { border: 1px solid #777; padding: 5px 8px; min-height: 2.6cm; white-space: pre-wrap; margin-top: 3px; font-size: 10pt; }
+.pf-line { display: inline-block; border-bottom: 1px solid #777; min-width: 4cm; padding: 0 4px; }
+.reflist a::after, .out a::after { content: " (" attr(href) ")"; font-size: 8pt; word-break: break-all; }
+a { color: #000; text-decoration: none; }
+.modgrid, .cards { grid-template-columns: repeat(2, 1fr); }
+.opt { border: 1px solid #777 !important; }
+.mq .opt.right { background: #E5F4EB !important; }
+.print-heading { font-size: 18pt; margin-bottom: 6mm; }
+body.printing-clone > *:not(#print-root) { display: none !important; }
+#print-root { display: block !important; }
+#print-root .widget, #print-root .summary-doc { border: 1px solid #777; }

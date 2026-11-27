@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tlač celého manuálu | OD INFORMÁCIE K POZNANIU</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/print.css" media="print">
+<style>
+  body{background:#fff}
+  .ptool{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;padding:12px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .ptool p{flex:1;min-width:240px;font-size:.92rem;margin:0;color:#D5DFF3}
+  .pdoc{max-width:880px;margin:0 auto;padding:24px}
+  .pdoc .print-module{margin-top:48px;padding-top:24px;border-top:4px solid var(--navy)}
+  .cover{padding:80px 0 40px}
+  .cover h1{font-size:3rem}
+  .pdoc textarea,.pdoc input[type=text]{display:none}
+</style>
+</head>
+<body>
+<div class="ptool no-print">
+  <button type="button" class="btn accent" id="do-print"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6"/><path d="M7 17H4v-7h16v7h-3"/><path d="M7 14h10v7H7z"/></svg>Vytlačiť / uložiť ako PDF</button>
+  <p>Tlačiteľná verzia celého manuálu: všetky moduly, slovník a použité zdroje. V dialógu tlače zvoľ „Uložiť ako PDF“. Interaktívne nástroje sú len vo web verzii.</p>
+  <a class="btn on-dark" href="index.html">← Späť na manuál</a>
+</div>
+<div class="pdoc" id="doc"></div>
+<noscript><p style="padding:24px"><strong>Na zobrazenie tlačiteľnej verzie je potrebný JavaScript.</strong></p></noscript>
+<script src="js/store.js"></script>
+<script src="js/render.js"></script>
+<script src="js/diagrams.js"></script>
+<script src="js/apa.js"></script>
+<script src="js/content/pubs.js"></script>
+<script src="js/content/tools.js"></script>
+<script src="js/content/prompts.js"></script>
+<script src="js/content/m01.js"></script>
+<script src="js/content/m02.js"></script>
+<script src="js/content/m03.js"></script>
+<script src="js/content/m04.js"></script>
+<script src="js/content/m05.js"></script>
+<script src="js/content/m06.js"></script>
+<script src="js/content/m07.js"></script>
+<script src="js/content/m08.js"></script>
+<script src="js/content/m09.js"></script>
+<script src="js/content/m10.js"></script>
+<script src="js/content/quiz-data.js"></script>
+<script src="js/content/pages.js"></script>
+<script src="js/content/link-status.js"></script>
+<script src="js/widgets/toolpicker.js"></script>
+<script src="js/widgets/searchbuilder.js"></script>
+<script src="js/widgets/sourcecheck.js"></script>
+<script src="js/widgets/citebuilder.js"></script>
+<script src="js/widgets/paraphrase.js"></script>
+<script src="js/widgets/template.js"></script>
+<script src="js/widgets/workshop.js"></script>
+<script src="js/widgets/quiz.js"></script>
+<script src="js/views.js"></script>
+<script src="js/print-main.js"></script>
+</body>
+</html>
