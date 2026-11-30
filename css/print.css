@@ -37,3 +37,5 @@ a { color: #000; text-decoration: none; }
 body.printing-clone > *:not(#print-root) { display: none !important; }
 #print-root { display: block !important; }
 #print-root .widget, #print-root .summary-doc { border: 1px solid #777; }
+.rv-step, .tile, .tile-more, .tab-panel { animation: none !important; opacity: 1 !important; }
+.tiles .tile { background: #fff; }

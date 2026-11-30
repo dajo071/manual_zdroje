@@ -6,6 +6,19 @@ Interaktívny vzdelávací manuál pre stredoškolákov, ktorí pracujú na odbo
 
 Statická webová aplikácia **bez frameworku, bez build kroku, bez registrácie, bez API kľúčov a bez externých závislostí** (písmo je lokálne). Funguje aj z `file://` a aj bez internetu. Architektúra nadväzuje na súrodenecký projekt `prezentacia.stredne.skoly` (statické HTML/CSS/JS, obsah oddelený v dátových súboroch, nasadenie z `main` / root).
 
+## Čo je nové vo verzii 2 (úprava pre stredoškolákov)
+
+- **Navigácia:** ľavé menu je nahradené ponukou **Moduly** v hornej lište. Každý modul má vlastnú **lištu postupu** (percentá + menu šiestich častí), ktorá sa lepí pod hornou lištou a podľa skrolovania a odpovedí na rýchle kontroly sa aktualizuje. Postup sa ukladá a zobrazuje aj na úvodnej stránke.
+- **Prehľadnejší obsah:** dlhé texty a tabuľky sú prerobené na **kartičky** (ikona + krátky text), **postupné odhaľovanie**, **záložky**, **voľbu možností** a rozbaľovacie vysvetlenia. Pôvodné tabuľky zostali ako zbaliteľný detail.
+- **Rýchle kontroly po jednej otázke:** ďalšia otázka sa ukáže až po odpovedi; na konci je výsledok.
+- **Úlohy na doma** sú označené ako **dobrovoľné** a ukryté v rozklikávacej sekcii. Na konci každého modulu je **zhrnutie** v kartičkách.
+- **Nástroje a weby** sú kartičky s monogramom (logom) a ikonou, rozdelené do kategórií; po kliknutí sa zobrazia podrobnosti a odkaz na oficiálnu stránku. Oficiálne logá sa nepoužívajú (neboli dodané podklady a ide o ochranné známky).
+- **Modul 4:** „cesta“ rešerše s AI v 7 krokoch (čo robí AI a čo ty), prompty sa prispôsobujú zadanej téme a **konštruktor promptov** zostaví prompt krok za krokom (téma → cieľ → doplnenie → kontrola).
+- **Modul 5:** kritériá sa dajú klikaním **označovať**; ukážkové zdroje ukážu, ako kritériá vychádzajú **podľa účelu použitia** (dobrý zdroj nemusí spĺňať všetko).
+- **Modul 7:** citovanie podľa **ISO 690** (systém mena a dátumu podľa metodík UPJŠ a UKF k STN ISO 690:2022) aj **APA 7**, jasný rozdiel medzi citáciou v texte a bibliografickým záznamom na konci, interaktívna „anatómia“ záznamu, generátor citácií s prepínačom normy, nástroje **Zotero** a **MyBib** s výstrahou, že vygenerovanú citáciu treba skontrolovať a upraviť.
+- **Workshop (modul 9) je dobrovoľný**, **záverečný test je povinná súčasť kurzu**. Správne odpovede v teste (aj v rýchlych kontrolách) sú rozdelené medzi A–D bez vzoru (`tools/balance-answers.py`).
+- **Spätná väzba** po teste (užitočnosť, zrozumiteľnosť, dobrovoľný komentár). Predvolene zostáva len v prehliadači (možno ju skopírovať alebo stiahnuť). Ak ju má škola zbierať, nastav v `js/config.js` adresu `feedbackEndpoint` (POST JSON) alebo `feedbackMailto`.
+
 ## Čo manuál obsahuje
 
 | Modul | Téma |
@@ -16,7 +29,7 @@ Statická webová aplikácia **bez frameworku, bez build kroku, bez registrácie
 | 4 | AI pri rešerši: ChatGPT, Claude, Perplexity, **Undermind**, 12 prompty na kopírovanie |
 | 5 | Dôveryhodnosť zdroja: 10 kritérií, peer review, DOI, predátorské časopisy, interaktívny kontrolný zoznam |
 | 6 | Čítanie odborného článku + šablóna záznamu |
-| 7 | Použitie zdroja v texte: parafráza, plagiát, **APA 7**, generátor citácií, test parafrázy |
+| 7 | Použitie zdroja v texte: parafráza, plagiát, citovanie **ISO 690** a **APA 7**, generátor citácií, Zotero a MyBib, test parafrázy |
 | 8 | Zodpovedná práca s AI + generátor hlásenia o využití AI |
 | 9 | Záverečný workshop: pracovná plocha s 10 krokmi, export CSV/JSON, tlač |
 | 10 | Záverečný test (18 otázok, vysvetlenia, skóre, odporúčanie modulov) |
@@ -60,9 +73,12 @@ Obsah je oddelený od prezentácie:
 | Otázky záverečného testu | `js/content/quiz-data.js` |
 | Úvod, slovník, zoznam zdrojov, „čo som nevedel overiť“ | `js/content/pages.js` |
 | Vzhľad | `css/styles.css`, `css/print.css` |
+| UI bloky (kartičky, cesta, záložky, lišta modulu) | `js/blocks.js` |
+| Formátovanie citácií | `js/apa.js` (APA 7), `js/iso690.js` (ISO 690) |
+| Konfigurácia (spätná väzba) | `js/config.js` |
 | Interaktívne nástroje | `js/widgets/*.js` |
 
-Obsahové bloky (`t:` je typ): `p`, `ul`, `ol`, `h3`, `table`, `steps`, `cards`, `compare`, `callout` (`kind`: info/warn/bad/tip), `example`, `details`, `check`, `copy`, `prompt`, `mq` (mini-kvíz), `task` (úloha s poľami), `widget`, `tools`, `fig`. Ľubovoľný blok môže mať `tag: "fakt" | "metodika" | "priklad" | "vysvetlenie"`. V texte funguje `**tučné**`, `*kurzíva*`, `` `kód` `` a `[text](https://odkaz)`. Pri pridávaní mini-kvízu, úlohy alebo poľa dbaj na **unikátne `id`** (kontroluje to test).
+Obsahové bloky (`t:` je typ): `p`, `ul`, `ol`, `h3`, `table` (`as: "cards"` = kartičky, `fold: "názov"` = zbalené), `steps`, `reveal`, `tiles`, `tabs`, `choice`, `journey`, `anatomy`, `citeflow`, `toolgrid`, `cards`, `compare`, `callout` (`kind`: info/warn/bad/tip), `example`, `details`, `check`, `copy`, `prompt`, `mq` (rýchla kontrola; po jednej otázke, `group` = samostatná skupina, `fixed: true` = poradie možností sa nemení), `task` (úloha, ide do dobrovoľnej sekcie „Úlohy na doma“), `widget`, `fig`. Správne odpovede v kvízoch prerozdelí `python3 tools/balance-answers.py`. Ľubovoľný blok môže mať `tag: "fakt" | "metodika" | "priklad" | "vysvetlenie"`. V texte funguje `**tučné**`, `*kurzíva*`, `` `kód` `` a `[text](https://odkaz)`. Pri pridávaní mini-kvízu, úlohy alebo poľa dbaj na **unikátne `id`** (kontroluje to test).
 
 ## Ako aktualizovať informačné zdroje
 
@@ -86,7 +102,7 @@ Funkcie, ceny a podmienky nástrojov sa menia. Pri každom nástroji (`js/conten
 Vyžaduje Node.js a Playwright (`npm i -D playwright`, `npx playwright install chromium`).
 
 ```bash
-node tests/e2e.js            # 43 testov: navigácia, kopírovanie, kvízy, ukladanie, export/import, APA, responzivita, tlač
+node tests/e2e.js            # 62 testov: navigácia, lišta modulu, kartičky, kvízy, ukladanie, export/import, APA a ISO 690, spätná väzba, responzivita, tlač
 node tests/smoke.js          # rýchla kontrola načítania všetkých stránok
 node tools/build-pdf.js      # obnoví tlac/OD-INFORMACIE-K-POZNANIU.pdf
 ```
@@ -107,6 +123,9 @@ Všetko (odpovede, postup, pracovná plocha, test) sa ukladá **iba v `localStor
 ## Obmedzenia (poctivo)
 
 - **Čo sa nepodarilo overiť** z oficiálnych zdrojov (je to uvedené v manuáli, v časti „Použité zdroje“): aktuálne licencie a prístup k Web of Science / Scopus pre študentov UNIZA a stredoškolákov; operátory `OR`, `-`, `intitle:` v Google Scholar a presná syntax Web of Science; limity Perplexity bez účtu a jej veková hranica podľa oficiálnych podmienok; plné znenie stránok APA o citovaní AI; ďalšie AI nástroje (Elicit, Consensus, ResearchRabbit, NotebookLM) sú zámerne nehodnotené.
+- **ISO 690:** plné znenie normy je platené. Ukážky vychádzajú z metodík slovenských škôl (UPJŠ, UKF k STN ISO 690:2022); presný tvar sa líši podľa školy („Dostupné na/z“, „[citované]/[cit.]“, počet autorov). Zápis čísla článku (bez strán) nebol z metodík potvrdený. Či Zotero a MyBib ponúkajú štýl ISO 690, sa z oficiálnych stránok nepodarilo overiť.
+- **Spätná väzba** sa bez nastavenia v `js/config.js` nikam neodosiela (statický web nemá server).
+- **Logá:** kartičky nástrojov používajú monogramy a ikony, nie oficiálne logá.
 - **Vekové hranice**: Claude a Undermind len od 18 rokov, ChatGPT od 13 s povolením rodiča do 18 (podľa ich podmienok k 27. 11. 2026). Úlohy sa dajú splniť aj bez AI nástroja.
 - Niektoré servery (Scopus, OECD, ŠÚ SR, DOAJ, claude.ai) blokujú automatické nástroje (HTTP 403), preto kontrola odkazov hlási „bot“; v prehliadači fungujú.
 - Aplikácia je renderovaná JavaScriptom a používa hash trasy (`#/modul/3`), preto je vyhľadávačmi indexovaná len základne (úvodná stránka a metaúdaje).

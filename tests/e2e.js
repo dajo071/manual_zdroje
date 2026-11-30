@@ -34,6 +34,15 @@ async function test(name, fn) {
     return p;
   }
 
+  async function openHomework(p) {
+    const d = p.locator("details.homework").first();
+    if (!(await d.evaluate((e) => e.open))) await d.locator(":scope > summary").click();
+  }
+  async function expandJourney(p) {
+    const n = await p.locator(".jn-head").count();
+    for (let i = 0; i < n; i++) { const h = p.locator(".jn-head").nth(i); if ((await h.getAttribute("aria-expanded")) !== "true") await h.click(); }
+  }
+
   console.log("\n== Navigácia a štruktúra ==");
   await test("všetky trasy sa načítajú a majú práve jeden h1", async () => {
     const p = await fresh("#/", { clear: true });
@@ -44,34 +53,50 @@ async function test(name, fn) {
     }
     await p.close();
   });
-  await test("moduly 1–8 majú všetkých 6 didaktických sekcií v správnom poradí", async () => {
+  await test("moduly 1–10 majú všetkých 6 didaktických sekcií v správnom poradí a lištu postupu s 6 časťami", async () => {
     const p = await fresh("#/", { clear: true });
     const expected = ["Čo sa naučíš?", "Vysvetlenie problematiky", "Praktický príklad", "Na čo si dať pozor?", "Vyskúšaj si to", "Čo si zapamätať?"];
     for (let m = 1; m <= 10; m++) {
       await p.evaluate((h) => (location.hash = h), "#/modul/" + m);
       await p.waitForSelector(".module");
       const heads = await p.$$eval(".module .sec > h2", (els) => els.map((e) => e.textContent.replace(/^\d+/, "").trim()));
-      assert.deepStrictEqual(heads, expected, "modul " + m);
+      assert.strictEqual(heads.length, 6, "modul " + m);
+      heads.forEach((h, i) => assert.ok(h.startsWith(expected[i]), "modul " + m + ": " + h));
+      assert.strictEqual(await p.locator(".modbar [data-sec]").count(), 6);
     }
     await p.close();
   });
-  await test("sidebar odkazy, pager (ďalší/predchádzajúci) a obnovenie stránky zachovajú polohu", async () => {
+  await test("ponuka Moduly, pager (ďalší/predchádzajúci) a obnovenie stránky zachovajú polohu; ľavé menu už neexistuje", async () => {
     const p = await fresh("#/modul/3", { clear: true });
+    assert.strictEqual(await p.locator("#side, .side").count(), 0);
     await p.click(".pager .next"); await p.waitForSelector('.module[data-mod="4"]');
     await p.click(".pager .prev"); await p.waitForSelector('.module[data-mod="3"]');
-    await p.click('#side-nav a[data-m="6"]'); await p.waitForSelector('.module[data-mod="6"]');
+    await p.click("#menu-btn");
+    assert.strictEqual(await p.getAttribute("#menu-btn", "aria-expanded"), "true");
+    assert.strictEqual(await p.locator("#menu-pop .mp-card").count(), 10);
+    await p.click('#menu-pop .mp-card[href="#/modul/6"]'); await p.waitForSelector('.module[data-mod="6"]');
+    assert.ok(await p.locator("#menu-pop").isHidden());
     await p.reload(); await p.waitForSelector('.module[data-mod="6"]');
-    assert.strictEqual(await p.getAttribute('#side-nav a[data-m="6"]', "aria-current"), "page");
+    assert.ok(/Modul 6/.test(await p.textContent(".modbar .mb-title")));
     await p.close();
   });
-  await test("indikátor postupu: označenie modulu dokončeného prežije obnovenie", async () => {
+  await test("indikátor postupu: označenie modulu dokončeného prežije obnovenie a zobrazí sa v ponuke", async () => {
     const p = await fresh("#/modul/1", { clear: true });
     await p.click('[data-act="mod-done"]');
     assert.match(await p.textContent("#prog-txt"), /^1 \/ 10/);
+    assert.match(await p.textContent(".mb-pct"), /^100 %/);
     await p.reload(); await p.waitForSelector(".module");
     assert.match(await p.textContent("#prog-txt"), /^1 \/ 10/);
-    assert.ok(await p.locator('#side-nav a[data-m="1"] .st.done').count());
+    await p.click("#menu-btn");
+    assert.ok(await p.locator("#menu-pop .mp-card.done").count());
     await p.close();
+  });
+  await test("tlačidlo Moduly má prístupný názov aj na mobile", async () => {
+    const c = await browser.newContext({ viewport: { width: 390, height: 800 } });
+    const p = await c.newPage();
+    await p.goto(BASE + "index.html#/"); await p.waitForSelector("main h1");
+    assert.match(await p.getAttribute("#menu-btn", "aria-label"), /Moduly/);
+    await c.close();
   });
   await test("tlačidlá a odkazy majú prístupný názov, interné odkazy vedú na platné trasy, externé majú rel=noopener", async () => {
     const p = await fresh("#/", { clear: true });
@@ -112,9 +137,7 @@ async function test(name, fn) {
     const p = await fresh("#/", { clear: true });
     const dup = await p.evaluate(() => {
       const ids = [];
-      (function walk(a) { (a || []).forEach((b) => { if (!b || typeof b !== "object") return; if (b.t === "mq" || b.t === "task" || b.t === "check") ids.push(b.t + ":" + b.id); (b.fields || []).forEach((f) => ids.push("field:" + f.id)); walk(b.blocks); walk(b.selfcheck); (b.cols || []).forEach((c) => walk(c.blocks)); }); })(
-        [].concat(...MZ.modules.map((m) => [].concat(m.explain || [], m.example || [], m.watch || [], m.tryit || []))).concat(MZ.introBlocks)
-      );
+      (function walk(o) { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === "object") { if (o.t === "mq" || o.t === "task" || o.t === "check") ids.push(o.t + ":" + o.id); if (o.fields) o.fields.forEach((f) => ids.push("field:" + f.id)); Object.keys(o).forEach((k) => { if (o[k] && typeof o[k] === "object") walk(o[k]); }); } })(MZ.modules.concat([MZ.introBlocks]));
       return { dups: ids.filter((x, i) => ids.indexOf(x) !== i), n: ids.length };
     });
     assert.deepStrictEqual(dup.dups, []);
@@ -123,13 +146,14 @@ async function test(name, fn) {
   });
 
   console.log("\n== Kopírovanie promptov ==");
-  await test("každý z 12 promptov sa dá skopírovať jedným klikom (obsah schránky = text promptu)", async () => {
+  await test("každý zo 13 promptov sa dá skopírovať jedným klikom (obsah schránky = text promptu)", async () => {
     const p = await fresh("#/modul/4", { clear: true });
     const n = await p.locator(".prompt").count();
-    assert.strictEqual(n, 12);
+    assert.strictEqual(n, 13);
+    await expandJourney(p);
     const byId = await p.evaluate(() => Object.fromEntries(MZ.prompts.map((x) => [x.id, x.text])));
     const ids = await p.$$eval(".prompt", (els) => els.map((e) => e.id.replace("prompt-", "")));
-    assert.strictEqual(new Set(ids).size, 12);
+    assert.strictEqual(new Set(ids).size, 13);
     for (let i = 0; i < n; i++) {
       await p.locator(".prompt").nth(i).locator('[data-act="copy"]').click();
       const clip = await p.evaluate(() => navigator.clipboard.readText());
@@ -157,32 +181,46 @@ async function test(name, fn) {
   });
 
   console.log("\n== Mini-kvízy a úlohy ==");
-  await test("mini-kvíz: správna aj nesprávna odpoveď ukáže vysvetlenie a prežije obnovenie", async () => {
+  await test("mini-kvíz po jednej otázke: ďalšia sa ukáže až po odpovedi, vysvetlenie, výsledok a obnovenie", async () => {
     const p = await fresh("#/modul/1", { clear: true });
-    const q = p.locator('[data-mq="m1-q1"]');
-    await q.locator(".opt").nth(0).click();
-    assert.match(await q.locator(".fb").textContent(), /Nesprávne\. Správna odpoveď je B/);
-    assert.ok(await q.locator(".opt.right").count() === 1 && (await q.locator(".opt.wrong").count()) === 1);
-    const q2 = p.locator('[data-mq="m1-q2"]'); await q2.locator(".opt").nth(1).click();
-    assert.match(await q2.locator(".fb").textContent(), /^Správne/);
+    const seq = p.locator(".mqseq").first();
+    assert.strictEqual(await seq.locator(".mqs-item:not([hidden])").count(), 1);
+    assert.strictEqual(await seq.locator('[data-act="mqs-next"]').count(), 0, "tlačidlo Ďalej sa nesmie ukázať pred odpoveďou");
+    const c1 = await p.evaluate(() => MZ.findMQ("m1-q1").correct), c2 = await p.evaluate(() => MZ.findMQ("m1-q2").correct);
+    const wrong = (c1 + 1) % 4;
+    await seq.locator('[data-mq="m1-q1"] .opt').nth(wrong).click();
+    assert.match(await seq.locator('[data-mq="m1-q1"] .fb').textContent(), /Nesprávne\. Správna odpoveď je /);
+    assert.ok((await seq.locator('[data-mq="m1-q1"] .opt.right').count()) === 1 && (await seq.locator('[data-mq="m1-q1"] .opt.wrong').count()) === 1);
+    await seq.locator('[data-act="mqs-next"]').click();
+    assert.ok(await seq.locator('[data-mq="m1-q2"]').isVisible());
+    assert.ok(await seq.locator('[data-mq="m1-q1"]').isHidden());
+    await seq.locator('[data-mq="m1-q2"] .opt').nth(c2).click();
+    assert.match(await seq.locator('[data-mq="m1-q2"] .fb').textContent(), /^Správne/);
+    await seq.locator('[data-act="mqs-next"]').click();
+    assert.match(await seq.locator(".mqs-res").textContent(), /1 \/ 2/);
     await p.reload(); await p.waitForSelector(".module");
-    assert.ok(await p.locator('[data-mq="m1-q1"] .fb.no').count());
-    assert.ok(await p.locator('[data-mq="m1-q2"] .fb.ok').count());
+    assert.match(await p.locator(".mqseq .mqs-res").first().textContent(), /1 \/ 2/);
+    await p.locator(".mqseq .dot").first().click();
+    assert.ok(await p.locator('[data-mq="m1-q1"] .fb.no').isVisible());
     await p.close();
   });
-  await test("úlohy: text sa ukladá, označenie „Hotovo“ a checklist prežijú obnovenie", async () => {
+  await test("úlohy na doma sú v zbalenej dobrovoľnej sekcii; text, „Hotovo“ a checklist prežijú obnovenie", async () => {
     const p = await fresh("#/modul/6", { clear: true });
+    const hw = p.locator("details.homework").first();
+    assert.ok(!(await hw.evaluate((e) => e.open)), "úlohy majú byť zbalené");
+    assert.match(await hw.locator(":scope > summary").textContent(), /dobrovoľné/i);
+    await openHomework(p);
     await p.fill("#m6-f1", "Cieľom bol prehľad výskumu AI vo vysokom školstve");
     await p.locator('[data-task="m6-t1"] [data-act="task-done"]').check();
     await p.locator('[data-chk="m6-triage"] input').nth(0).check();
     await p.reload(); await p.waitForSelector(".module");
+    await openHomework(p);
     assert.strictEqual(await p.inputValue("#m6-f1"), "Cieľom bol prehľad výskumu AI vo vysokom školstve");
     assert.ok(await p.locator('[data-task="m6-t1"].is-done').count());
     assert.ok(await p.locator('[data-chk="m6-triage"] input').nth(0).isChecked());
     assert.match(await p.textContent('[data-chk-prog="m6-triage"]'), /^1 \/ 5/);
     await p.close();
   });
-
   console.log("\n== Generátor reťazca (modul 3) ==");
   await test("ukážka zo zadania vytvorí presne reťazec zo zadania", async () => {
     const p = await fresh("#/modul/3", { clear: true });
@@ -282,16 +320,17 @@ async function test(name, fn) {
   await test("widget generátora citácií: načítanie ukážky, kontrola chýbajúcich údajov a výstup", async () => {
     const p = await fresh("#/modul/7", { clear: true });
     const w = p.locator('[data-widget="citeBuilder"]');
+    await w.locator('[data-style="apa"]').click();
     await w.locator(".cb-preset").selectOption("walters2023");
-    assert.ok((await w.locator(".cb-out .apa").first().textContent()).startsWith("Walters, W. H., & Wilder, E. I. (2023)."));
+    assert.ok((await w.locator('.cb-out [id$="ref"]').textContent()).startsWith("Walters, W. H., & Wilder, E. I. (2023)."));
     assert.match(await w.locator(".cb-out").textContent(), /\(Walters & Wilder, 2023\)/);
     await w.locator('[data-k="doi"]').fill("");
     assert.match(await w.locator(".cb-out .callout").textContent(), /Chýba DOI/);
     await w.locator('[data-k="doi"]').fill("https://doi.org/10.1038/s41598-023-41032-5");
-    assert.ok((await w.locator(".cb-out .apa").first().textContent()).endsWith("https://doi.org/10.1038/s41598-023-41032-5"));
+    assert.ok((await w.locator('.cb-out [id$="ref"]').textContent()).endsWith("https://doi.org/10.1038/s41598-023-41032-5"));
     await w.locator('[data-k="type"]').selectOption("dataset");
     await w.locator('[data-k="authors"]').fill(""); await w.locator('[data-k="org"]').fill("Eurostat");
-    assert.match(await w.locator(".cb-out .apa").first().textContent(), /^Eurostat\. \(2023\)\./);
+    assert.match(await w.locator('.cb-out [id$="ref"]').textContent(), /^Eurostat\. \(2023\)\./);
     await p.close();
   });
   await test("test parafrázy: slovný preklad ⇒ vysoká zhoda, vlastná parafráza ⇒ nízka; chýbajúca citácia a čísla sa hlásia", async () => {
@@ -341,7 +380,9 @@ async function test(name, fn) {
     assert.ok(await p.locator('.rec-list li.mid a[href="#/modul/5"], .rec-list li.low a[href="#/modul/5"]').count(), "odporúčanie modulu 5");
     await p.reload(); await p.waitForSelector(".score");
     assert.match(await p.textContent(".score .big"), /^14\/18$/);
-    assert.ok(await p.locator('#side-nav a[data-m="10"] .st.done').count());
+    await p.click("#menu-btn");
+    assert.ok(await p.locator('#menu-pop .mp-card.done[href="#/modul/10"]').count());
+    await p.keyboard.press("Escape");
     // opakovanie a 100 %
     await p.click('[data-a="again"]'); await p.waitForSelector(".qcard");
     await run(correct);
@@ -352,14 +393,14 @@ async function test(name, fn) {
   });
 
   console.log("\n== Pracovná plocha (modul 9): ukladanie, export, import ==");
-  await test("ukážka naplní všetkých 10 krokov; zoznam literatúry je abecedne a vo forme APA 7", async () => {
+  await test("ukážka naplní všetkých 10 krokov; zoznam literatúry je abecedne (predvolene ISO 690)", async () => {
     const p = await fresh("#/modul/9", { clear: true });
     await p.click('[data-a="sample"]');
     assert.match(await p.textContent(".ws-pct"), /^10 \/ 10/);
     await p.click('[data-step="10"]');
-    const refs = await p.$$eval('[id$="refs"] p', (l) => l.map((x) => x.textContent));
+    const refs = (await p.$$eval('[id$="refs"] p', (l) => l.map((x) => x.textContent))).map((x) => x.toLowerCase());
     assert.strictEqual(refs.length, 3);
-    assert.ok(refs[0].startsWith("Callari") && refs[1].startsWith("Walters") && refs[2].startsWith("Zawacki"), refs.map((r) => r.slice(0, 8)).join());
+    assert.ok(refs[0].startsWith("callari") && refs[1].startsWith("walters") && refs[2].startsWith("zawacki"), refs.map((r) => r.slice(0, 8)).join());
     await p.close();
   });
   await test("od nuly: workshop sa dá splniť krok za krokom (min. 3 zdroje, odsek z 2 zdrojov, AI záznam, overenie)", async () => {
@@ -473,6 +514,7 @@ async function test(name, fn) {
   });
   await test("pracovný list modulu: tlačidlo vytvorí klon sekcie s vyplnenými hodnotami", async () => {
     const p = await fresh("#/modul/3", { clear: true });
+    await openHomework(p);
     await p.fill("#m3-f1", "Moja otázka na tlač");
     await p.evaluate(() => { window.__p = 0; window.print = () => { window.__p++; }; });
     await p.click('[data-act="print-ws"]'); await p.waitForTimeout(200);
@@ -492,7 +534,8 @@ async function test(name, fn) {
     await w.locator(".pill", { hasText: "Overiť, či citácia alebo DOI existuje" }).click();
     assert.match(await w.locator(".reclist li").first().textContent(), /Crossref/);
     await w.locator('[data-open="crossref"]').first().click();
-    assert.ok(await p.evaluate(() => document.getElementById("tool-crossref").open));
+    assert.strictEqual(await p.getAttribute("#tool-crossref", "aria-expanded"), "true");
+    assert.match(await p.textContent("#tool-crossref + .tool-panel, .tg-group .tool-panel:not([hidden])"), /Crossref/);
     await p.close();
   });
   await test("hlásenie o využití AI: vygeneruje text podľa zadaných údajov a zvládne variant „AI som nepoužil“", async () => {
@@ -541,7 +584,8 @@ async function test(name, fn) {
     const p = await c2.newPage();
     const errs = []; p.on("pageerror", (e) => errs.push(e.message));
     await p.goto(BASE + "index.html#/modul/1"); await p.waitForSelector(".module");
-    await p.locator('[data-mq="m1-q1"] .opt').nth(1).click();
+    const cq = await p.evaluate(() => MZ.findMQ("m1-q1").correct);
+    await p.locator('[data-mq="m1-q1"] .opt').nth(cq).click();
     assert.ok(await p.locator('[data-mq="m1-q1"] .fb.ok').count());
     await p.goto(BASE + "index.html#/modul/9"); await p.waitForSelector('[data-widget="workshop"]');
     assert.match(await p.textContent('[data-widget="workshop"]'), /neumožňuje trvalé ukladanie/);
@@ -566,18 +610,20 @@ async function test(name, fn) {
       await c.close();
     });
   }
-  await test("mobilné menu sa otvorí, zavrie klávesom Esc a po výbere modulu", async () => {
+  await test("mobilné menu Moduly sa otvorí, zavrie klávesom Esc, klikom mimo a po výbere modulu", async () => {
     const c = await browser.newContext({ viewport: { width: 390, height: 800 } });
     const p = await c.newPage();
     await p.goto(BASE + "index.html#/"); await p.waitForSelector("main h1");
-    assert.ok(!(await p.locator("#side").isVisible()) || (await p.locator("#side").boundingBox()).x < 0);
-    await p.click("#menu-btn"); await p.waitForTimeout(350);
-    assert.ok((await p.locator("#side").boundingBox()).x >= 0);
-    await p.keyboard.press("Escape"); await p.waitForTimeout(350);
-    assert.ok((await p.locator("#side").boundingBox()).x < 0);
-    await p.click("#menu-btn"); await p.waitForTimeout(350);
-    await p.click('#side-nav a[data-m="2"]'); await p.waitForSelector('.module[data-mod="2"]'); await p.waitForTimeout(350);
-    assert.ok((await p.locator("#side").boundingBox()).x < 0);
+    assert.ok(await p.locator("#menu-pop").isHidden());
+    await p.click("#menu-btn");
+    assert.ok(await p.locator("#menu-pop").isVisible());
+    await p.keyboard.press("Escape");
+    assert.ok(await p.locator("#menu-pop").isHidden());
+    await p.click("#menu-btn"); await p.mouse.click(200, 760);
+    assert.ok(await p.locator("#menu-pop").isHidden());
+    await p.click("#menu-btn");
+    await p.click('#menu-pop .mp-card[href="#/modul/2"]'); await p.waitForSelector('.module[data-mod="2"]');
+    assert.ok(await p.locator("#menu-pop").isHidden());
     await c.close();
   });
   await test("klávesnica: skip-link a fokus na h1 po zmene stránky; viditeľný fokus na tlačidlách", async () => {
@@ -615,6 +661,315 @@ async function test(name, fn) {
     const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length;
     assert.ok(pages >= 30, "strán v PDF: " + pages);
     assert.deepStrictEqual(errs, []);
+    await p.close();
+  });
+
+
+  console.log("\n== Verzia 2: lišta modulu, kartičky, interaktivita ==");
+  await test("lišta modulu: postup rastie so skrolovaním, sekcie sa označujú ako videné a postup prežije obnovenie", async () => {
+    const p = await fresh("#/modul/3", { clear: true });
+    await p.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; });
+    const pct0 = +(await p.textContent(".mb-pct")).replace(/\D/g, "");
+    assert.ok(pct0 < 40, "na začiatku " + pct0);
+    for (const sec of ["m3-s2", "m3-s3"]) { await p.evaluate((id) => { window.scrollTo({ top: document.getElementById(id).getBoundingClientRect().top + scrollY - 140, behavior: "instant" }); }, sec); await p.waitForTimeout(300); }
+    const pct1 = +(await p.textContent(".mb-pct")).replace(/\D/g, "");
+    assert.ok(pct1 > pct0, "postup nerastie: " + pct0 + " -> " + pct1);
+    assert.ok((await p.locator('.modbar [data-sec].seen').count()) >= 3);
+    assert.strictEqual(await p.getAttribute('.modbar [data-sec="2"]', "aria-current"), "location");
+    await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(250);
+    assert.ok((await p.locator('.modbar [data-sec].seen').count()) === 6);
+    assert.ok(+(await p.getAttribute(".mb-prog", "aria-valuenow")) >= 60);
+    await p.reload(); await p.waitForSelector(".module"); await p.waitForTimeout(200);
+    assert.ok((await p.locator('.modbar [data-sec].seen').count()) === 6);
+    await p.close();
+  });
+  await test("lišta modulu: kliknutie na časť posunie na sekciu a lišta sa lepí pod hornou lištou", async () => {
+    const p = await fresh("#/modul/2", { clear: true });
+    await p.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; });
+    await p.click('.modbar [data-sec="4"]');
+    await p.waitForFunction(() => document.getElementById("m2-s5").getBoundingClientRect().top < 400, null, { timeout: 20000 });
+    await p.waitForTimeout(600);
+    const top = await p.evaluate(() => Math.round(document.getElementById("m2-s5").getBoundingClientRect().top));
+    assert.ok(top < 400 && top > 40, "sekcia 5 je pri hornom okraji: " + top);
+    const bar = await p.evaluate(() => Math.round(document.querySelector(".modbar").getBoundingClientRect().top));
+    assert.ok(bar >= 55 && bar <= 70, "lišta lepená: " + bar);
+    await p.close();
+  });
+  await test("postup v module sa zvýši aj odpoveďou na rýchlu kontrolu (podiel kvízu)", async () => {
+    const p = await fresh("#/modul/1", { clear: true });
+    await p.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; window.scrollTo(0, document.documentElement.scrollHeight); }); await p.waitForTimeout(250);
+    const a = +(await p.getAttribute(".mb-prog", "aria-valuenow"));
+    const c1 = await p.evaluate(() => MZ.findMQ("m1-q1").correct);
+    await p.locator('[data-mq="m1-q1"] .opt').nth(c1).click();
+    const b = +(await p.getAttribute(".mb-prog", "aria-valuenow"));
+    assert.ok(b > a, a + " -> " + b);
+    await p.close();
+  });
+  await test("postupné odhaľovanie (reveal): ďalší krok až po kliknutí, „zobraziť všetko“", async () => {
+    const p = await fresh("#/modul/1", { clear: true });
+    const rv = p.locator(".reveal").first();
+    const total = await rv.locator(".rv-step").count();
+    assert.strictEqual(await rv.locator(".rv-step:not([hidden])").count(), 1);
+    await rv.locator('[data-act="rv-next"]').click();
+    assert.strictEqual(await rv.locator(".rv-step:not([hidden])").count(), 2);
+    await rv.locator('[data-act="rv-all"]').click();
+    assert.strictEqual(await rv.locator(".rv-step:not([hidden])").count(), total);
+    assert.ok(await rv.locator(".rv-foot").isHidden());
+    await p.close();
+  });
+  await test("záložky, voľba možnosti a rozbaľovacie vysvetlenia (modul 3)", async () => {
+    const p = await fresh("#/modul/3", { clear: true });
+    const tabs = p.locator(".tabs2").first();
+    assert.ok(await tabs.locator('[role="tabpanel"]:not([hidden])').count() === 1);
+    await tabs.locator('[data-tab="3"]').click();
+    assert.match(await tabs.locator('[role="tabpanel"]:not([hidden])').textContent(), /generative AI/);
+    await tabs.locator('[data-tab="0"]').focus(); await p.keyboard.press("ArrowRight");
+    assert.strictEqual(await tabs.locator('[data-tab="1"]').getAttribute("aria-selected"), "true");
+    const ch = p.locator(".choice").first();
+    assert.strictEqual(await ch.locator(".ch-panel:not([hidden])").count(), 0);
+    await ch.locator('[data-ch="1"]').click();
+    assert.match(await ch.locator(".ch-panel:not([hidden])").textContent(), /OR/);
+    await p.close();
+  });
+  await test("mriežka nástrojov: kategórie, kartičky s logom a ikonou; kliknutie ukáže podrobnosti s odkazom na oficiálnu stránku", async () => {
+    const p = await fresh("#/modul/2", { clear: true });
+    assert.ok((await p.locator(".tg-group").count()) >= 5);
+    assert.strictEqual(await p.locator(".tool-tile").count(), 11);
+    assert.ok(await p.locator(".tool-tile .tile-ic.mono").first().isVisible());
+    await p.click("#tool-openalex");
+    const panel = p.locator(".tool-panel:not([hidden])");
+    assert.strictEqual(await panel.count(), 1);
+    assert.ok(await panel.locator('a[href="https://openalex.org/"]').count());
+    assert.match(await panel.textContent(), /Obmedzenia/);
+    await p.click("#tool-scholar");
+    assert.strictEqual(await p.locator(".tool-panel:not([hidden])").count(), 1);
+    assert.strictEqual(await p.getAttribute("#tool-openalex", "aria-expanded"), "false");
+    await p.click("#tool-scholar");
+    assert.strictEqual(await p.locator(".tool-panel:not([hidden])").count(), 0);
+    await p.close();
+  });
+  await test("modul 4: cesta o 7 krokoch, téma sa premietne do promptov, konštruktor promptov vedie krok za krokom", async () => {
+    const p = await fresh("#/modul/4", { clear: true });
+    assert.strictEqual(await p.locator(".jn-step").count(), 7);
+    assert.strictEqual(await p.locator('.jn-head[aria-expanded="true"]').count(), 1);
+    await p.locator(".jn-head").nth(2).click();
+    assert.strictEqual(await p.locator('.jn-head[aria-expanded="true"]').count(), 2);
+    await p.fill("[data-pbtopic]", "bezpečnosť v logistike");
+    await expandJourney(p);
+    assert.match(await p.textContent('pre[data-ptpl="p-najdi"]'), /na tému bezpečnosť v logistike\./);
+    assert.ok((await p.locator('pre[data-ptpl="p-najdi"] mark.filled').count()) === 1);
+    assert.ok((await p.locator('pre[data-ptpl="p-doveryhodnost"] .ph').count()) === 1);
+    // konštruktor
+    const w = p.locator('[data-widget="promptBuilder"]');
+    assert.strictEqual(await w.locator('[data-k="topic"]').inputValue(), "bezpečnosť v logistike");
+    await w.locator('[data-k="context"]').fill("dopravné firmy na Slovensku");
+    await w.locator('[data-go="2"]').click();
+    await w.locator('[data-phase="understand"]').click();
+    await w.locator('[data-pid="p-vysvetli"]').click();
+    assert.match(await w.locator("[data-prev]").textContent(), /Kontext mojej témy: dopravné firmy na Slovensku/);
+    await w.locator('[data-go="4"]').click();
+    assert.match(await w.locator(".callout.tip").textContent(), /kompletný/);
+    await w.locator('[data-go="3"]').click();
+    await w.locator('[data-tg="simple"]').check();
+    assert.match(await w.locator("[data-prev]").textContent(), /vhodne pre stredoškoláka/);
+    await w.locator('[data-go="2"]').click(); await w.locator('[data-phase="plan"]').click(); await w.locator('[data-pid="p-otazka"]').click();
+    await w.locator('[data-go="4"]').click();
+    assert.match(await w.locator(".callout.warn").textContent(), /Ešte chýba/);
+    await w.locator('[data-go="3"]').click();
+    await w.locator('[data-ph="[NÁVRH]"]').fill("Ako znížiť nehody?");
+    assert.match(await w.locator("[data-prev]").textContent(), /bezpečnosť v logistike/);
+    assert.match(await w.locator("[data-prev]").textContent(), /Ako znížiť nehody\?/);
+    await w.locator('[data-go="4"]').click();
+    await w.locator("[data-copy]").click();
+    const clip = await p.evaluate(() => navigator.clipboard.readText());
+    assert.ok(clip.includes("bezpečnosť v logistike") && clip.includes("Ako znížiť nehody?") && clip.includes("Nevymýšľaj údaje"), clip);
+    assert.ok(!/\[TÉMA\]|\[NÁVRH\]/.test(clip));
+    await p.close();
+  });
+  await test("modul 5: kritériá sa dajú klikaním označiť; ukážkové zdroje ukážu hodnotenie podľa účelu a že nie každé kritérium treba splniť", async () => {
+    const p = await fresh("#/modul/5", { clear: true });
+    const ct = p.locator('[data-widget="criteriaTiles"]');
+    assert.strictEqual(await ct.locator(".ct").count(), 10);
+    await ct.locator(".ct").nth(4).click();
+    assert.match(await ct.locator(".ct-detail").textContent(), /DOI/);
+    await ct.locator(".ct").nth(0).click();
+    assert.match(await ct.locator(".prog-mini").textContent(), /2 \/ 10/);
+    await p.reload(); await p.waitForSelector(".module");
+    assert.match(await p.locator('[data-widget="criteriaTiles"] .prog-mini').textContent(), /2 \/ 10/);
+    const ev = p.locator('[data-widget="articleEval"]');
+    assert.strictEqual(await ev.locator(".ct").count(), 10);
+    const verdict = async (sample, purpose) => { await ev.locator(`[data-s="${sample}"]`).click(); await ev.locator(`[data-p="${purpose}"]`).click(); return (await ev.locator(".ae-verdict").getAttribute("class")).split(" ").pop(); };
+    assert.strictEqual(await verdict("callari", "overview"), "amber");
+    assert.strictEqual(await verdict("blog", "idea"), "red");
+    assert.strictEqual(await verdict("blog", "claim"), "red");
+    assert.strictEqual(await verdict("oecd", "number"), "amber");
+    assert.strictEqual(await verdict("callari", "idea"), "green");
+    await ev.locator('[data-s="oecd"]').click();
+    assert.match(await ev.locator(".ct.s-na .cmark").textContent(), /Neuplatňuje sa/);
+    assert.match(await ev.locator(".ae-verdict").textContent(), /nie sú kľúčové|Slabšie kritériá/);
+    await ev.locator('[data-s="callari"]').click(); await ev.locator('[data-p="claim"]').click();
+    assert.ok((await ev.locator(".ct.imp2").count()) >= 5);
+    await p.close();
+  });
+  await test("modul 7: citácia v texte vs. záznam na konci, interaktívna anatómia záznamu a záložky ISO 690 / APA 7", async () => {
+    const p = await fresh("#/modul/7", { clear: true });
+    const cf = p.locator(".citeflow").first();
+    assert.match(await cf.locator(".cf-cite").textContent(), /^\(Walters a Wilder, 2023\)$/);
+    assert.match(await cf.locator(".cf-record").textContent(), /^WALTERS, William H\. a WILDER, Esther Isabelle, \(2023\)\./);
+    await cf.locator(".cf-cite").click();
+    assert.ok(await cf.evaluate((e) => e.classList.contains("on")));
+    const an = p.locator("[data-anat]").first();
+    assert.strictEqual(await an.locator("[data-an]").count(), 8);
+    assert.match(await an.locator(".an-exp:not([hidden])").textContent(), /PRIEZVISKO/);
+    await an.locator('[data-an="6"]').click();
+    assert.match(await an.locator(".an-exp:not([hidden])").textContent(), /DOI/);
+    const tabs = p.locator(".tabs2").first();
+    assert.match(await tabs.locator('[role="tabpanel"]:not([hidden])').textContent(), /STN ISO 690/);
+    await tabs.locator('[data-tab="1"]').click();
+    assert.match(await tabs.locator('[role="tabpanel"]:not([hidden])').textContent(), /American Psychological Association/);
+    // nástroje Zotero a MyBib + upozornenie
+    assert.ok(await p.locator("#tool-zotero").count() && await p.locator("#tool-mybib").count());
+    await p.click("#tool-zotero");
+    assert.match(await p.locator(".tool-panel:not([hidden])").textContent(), /Zotero Connector/);
+    assert.match(await p.locator(".sec-explain").textContent(), /Vygenerovanú citáciu vždy skontroluj a uprav/);
+    await p.close();
+  });
+  await test("ISO 690: generátor vytvorí presné záznamy aj citácie v texte; statické ukážky = generátor", async () => {
+    const p = await fresh("#/", { clear: true });
+    const r = await p.evaluate(() => { const g = (id) => MZ.iso.reference(MZ.pub(id), "2026-11-30").replace(/&amp;/g, "&"); return { w: g("walters2023"), gu: g("gusenbauer2019"), ch: g("chen2020"), oe: g("oecd2023"), gr: g("grudniewicz2019"), t: ["gusenbauer2019", "walters2023", "chen2020", "zawacki2019", "oecd2023"].map((id) => MZ.iso.inText(MZ.pub(id).authors, MZ.pub(id).year, "paren")), n: MZ.iso.inText(MZ.pub("walters2023").authors, 2023, "narr"), pg: MZ.iso.inText(MZ.pub("gusenbauer2019").authors, 2019, "paren", "6") }; });
+    assert.strictEqual(r.w, "WALTERS, William H. a WILDER, Esther Isabelle, (2023). Fabrication and errors in the bibliographic citations generated by ChatGPT. In: Scientific Reports. Online. roč. 13, č. 1, č. článku 14045. Dostupné na: https://doi.org/10.1038/s41598-023-41032-5. [citované 2026-11-30].");
+    assert.strictEqual(r.gu, "GUSENBAUER, Michael, (2019). Google Scholar to overshadow them all? Comparing the sizes of 12 academic search engines and bibliographic databases. In: Scientometrics. Online. roč. 118, č. 1, s. 177-214. Dostupné na: https://doi.org/10.1007/s11192-018-2958-5. [citované 2026-11-30].");
+    assert.strictEqual(r.ch, "CHEN, Lijia; CHEN, Pingping a LIN, Zhijian, (2020). Artificial intelligence in education: A review. In: IEEE Access. Online. roč. 8, s. 75264-75278. Dostupné na: https://doi.org/10.1109/ACCESS.2020.2988510. [citované 2026-11-30].");
+    assert.strictEqual(r.oe, "OECD, (2023). Education at a glance 2023: OECD indicators. Online. Paris: OECD Publishing. Dostupné na: https://doi.org/10.1787/e13bef63-en. [citované 2026-11-30].");
+    assert.ok(r.gr.startsWith("GRUDNIEWICZ, Agnes et al., (2019)."));
+    assert.deepStrictEqual(r.t, ["(Gusenbauer, 2019)", "(Walters a Wilder, 2023)", "(Chen, Chen a Lin, 2020)", "(Zawacki-Richter et al., 2019)", "(OECD, 2023)"]);
+    assert.strictEqual(r.n, "Walters a Wilder (2023)");
+    assert.strictEqual(r.pg, "(Gusenbauer, 2019, s. 6)");
+    await p.goto(BASE + "index.html#/modul/7"); await p.waitForSelector(".module");
+    const txt = await p.textContent(".sec-explain");
+    assert.ok(txt.includes("CHEN, Lijia; CHEN, Pingping a LIN, Zhijian, (2020)."));
+    // widget v režime ISO 690 (predvolený)
+    const w = p.locator('[data-widget="citeBuilder"]');
+    await p.evaluate(() => localStorage.removeItem("mz1.cb.state"));
+    await p.reload(); await p.waitForSelector('[data-widget="citeBuilder"]');
+    assert.strictEqual(await p.locator('[data-widget="citeBuilder"] [data-style="iso"]').getAttribute("aria-pressed"), "true");
+    await p.locator('[data-widget="citeBuilder"] .cb-preset').selectOption("walters2023");
+    await p.locator('[data-widget="citeBuilder"] [data-k="cited"]').fill("2026-11-30");
+    assert.strictEqual(await p.locator('[data-widget="citeBuilder"] .cb-out [id$="ref"]').textContent(), r.w);
+    assert.match(await p.locator('[data-widget="citeBuilder"] .cb-out').textContent(), /v zátvorke: \(Walters a Wilder, 2023\)/);
+    assert.match(await p.locator('[data-widget="citeBuilder"] .cb-out .callout').textContent(), /Skontroluj a uprav/);
+    await p.close();
+  });
+  await test("modul 8: „Môžem to delegovať?“ ide po jednej otázke s pevnými možnosťami a vysvetlením", async () => {
+    const p = await fresh("#/modul/8", { clear: true });
+    const seqs = p.locator(".mqseq");
+    assert.strictEqual(await seqs.count(), 2);
+    const sorter = seqs.filter({ hasText: "Môžem to delegovať" }).first();
+    assert.strictEqual(await sorter.locator(".mqs-item").count(), 6);
+    assert.strictEqual(await sorter.locator(".mqs-item:not([hidden]) .opt").count(), 3);
+    assert.match(await sorter.locator(".mqs-item:not([hidden]) .opt").first().textContent(), /Môžem/);
+    await sorter.locator('.mqs-item:not([hidden]) .opt').nth(1).click();
+    assert.ok(await sorter.locator(".fb").first().isVisible());
+    await p.close();
+  });
+  await test("moduly 9 a 10: workshop je označený ako dobrovoľný, test ako povinná súčasť kurzu", async () => {
+    const p = await fresh("#/modul/9", { clear: true });
+    assert.match(await p.textContent(".mod-head .badge"), /Dobrovoľné/);
+    assert.match(await p.textContent(".sec-explain"), /Workshop je dobrovoľný/);
+    await p.goto(BASE + "index.html#/modul/10"); await p.waitForSelector(".module");
+    assert.match(await p.textContent(".mod-head .badge"), /Povinná súčasť kurzu/);
+    await p.click("#menu-btn");
+    assert.match(await p.textContent('#menu-pop .mp-card[href="#/modul/9"]'), /Dobrovoľné/);
+    assert.match(await p.textContent('#menu-pop .mp-card[href="#/modul/10"]'), /Povinné/);
+    await p.close();
+  });
+  await test("záverečný test: správne odpovede sú rozdelené medzi A–D bez vzoru (aj v mini-kvízoch)", async () => {
+    const p = await fresh("#/", { clear: true });
+    const d = await p.evaluate(() => {
+      const L = "ABCD", fin = MZ.quiz.map((q) => L[q.correct]).join("");
+      const mini = [];
+      (function w(o) { if (Array.isArray(o)) o.forEach(w); else if (o && typeof o === "object") { if (o.t === "mq" && !o.fixed) mini.push(L[o.correct]); Object.keys(o).forEach((k) => w(o[k])); } })(MZ.modules);
+      return { fin, mini: mini.join("") };
+    });
+    const cnt = (s) => ["A", "B", "C", "D"].map((c) => s.split(c).length - 1);
+    const c = cnt(d.fin);
+    assert.ok(c.every((n) => n >= 3 && n <= 6), "rozdelenie testu " + c + " " + d.fin);
+    assert.ok(!/(.)\1\1/.test(d.fin) && !/(.)\1/.test(d.fin), "opakovanie v teste: " + d.fin);
+    assert.ok(!/ABCD|BCDA|CDAB|DABC|DCBA|CBAD|BADC|ADCB/.test(d.fin), "cyklický vzor: " + d.fin);
+    const m = cnt(d.mini);
+    assert.ok(m.every((n) => n >= 3), "mini-kvízy " + m + " " + d.mini);
+    assert.strictEqual(d.mini.length, 20);
+    await p.close();
+  });
+  await test("vecná správnosť po preusporiadaní: v každej otázke zostala správna odpoveď tá istá vecne (kontrola kľúčových viet)", async () => {
+    const p = await fresh("#/", { clear: true });
+    const ok = await p.evaluate(() => {
+      const chk = { q1: /recenzovaný článok/i, q3: /Eurostate/i, q4: /^\("AI" OR "generative AI"\) AND/, q5: /Methodology/, q8: /Nepoužiješ|Citácia obsahuje|nepravdivé údaje/i, q9: /inštitúcia/i, q11: /et al\./, q12: /^Walters, W\. H\., & Wilder/, q13: /plagiát|chýba zdroj/i, q17: /Účet nevytváram/ };
+      const bad = [];
+      MZ.quiz.forEach((q) => { const re = chk[q.id]; if (re && !re.test(q.opts[q.correct])) bad.push(q.id + ": " + q.opts[q.correct].slice(0, 60)); });
+      return bad;
+    });
+    assert.deepStrictEqual(ok, []);
+    await p.close();
+  });
+  await test("spätná väzba po teste: povinné hodnotenie, uloženie, kopírovanie, stiahnutie a úprava; nič sa neodosiela bez nastavenia", async () => {
+    const p = await fresh("#/modul/10", { clear: true });
+    const reqs = [];
+    p.on("request", (r) => { if (!r.url().startsWith(BASE) && !r.url().startsWith("data:")) reqs.push(r.url()); });
+    const correct = await p.evaluate(() => MZ.quiz.map((q) => q.correct));
+    for (let i = 0; i < correct.length; i++) { await p.locator(".qcard .opt").nth(correct[i]).click(); await p.click('[data-a="next"]'); }
+    await p.waitForSelector("#fb-form");
+    await p.click('[data-a="fb-send"]');
+    assert.ok(await p.locator(".fb-msg").isVisible());
+    await p.locator('input[name="fb-useful"][value="5"]').check({ force: true });
+    await p.locator('input[name="fb-clear"][value="4"]').check({ force: true });
+    await p.selectOption("#fb-best", "4");
+    await p.fill("#fb-comment", "Viac príkladov z praxe.");
+    await p.click('[data-a="fb-send"]');
+    assert.match(await p.textContent(".fb-thanks"), /užitočnosť 5\/5, zrozumiteľnosť 4\/5/);
+    await p.reload(); await p.waitForSelector(".score");
+    assert.match(await p.textContent(".fb-thanks"), /5\/5/);
+    await p.click('[data-a="fb-copy"]');
+    const clip = await p.evaluate(() => navigator.clipboard.readText());
+    assert.ok(clip.includes("Užitočnosť: 5/5") && clip.includes("Viac príkladov z praxe.") && clip.includes("Skóre v teste: 100 %"));
+    const [dl] = await Promise.all([p.waitForEvent("download"), p.click('[data-a="fb-dl"]')]);
+    const obj = JSON.parse(fs.readFileSync(await dl.path(), "utf8").replace("﻿", ""));
+    assert.strictEqual(obj.useful, 5); assert.strictEqual(obj.best, "4");
+    await p.click('[data-a="fb-edit"]');
+    assert.ok(await p.locator('input[name="fb-useful"]').count() === 5);
+    assert.deepStrictEqual(reqs, [], "žiadne externé požiadavky: " + reqs.join());
+    await p.close();
+  });
+  await test("spätná väzba: ak správca nastaví endpoint, odošle sa JSON (POST) a pri zlyhaní zostane uložená lokálne", async () => {
+    const p = await fresh("#/modul/10", { clear: true });
+    await p.evaluate(() => { MZ.config.feedbackEndpoint = "https://forms.example.test/fb"; });
+    await p.route("https://forms.example.test/fb", (route) => { global.__fb = route.request().postData(); route.fulfill({ status: 200, body: "ok", headers: { "access-control-allow-origin": "*" } }); });
+    const correct = await p.evaluate(() => MZ.quiz.map((q) => q.correct));
+    for (let i = 0; i < correct.length; i++) { await p.locator(".qcard .opt").nth(correct[i]).click(); await p.click('[data-a="next"]'); }
+    await p.waitForSelector("#fb-form");
+    await p.locator('input[name="fb-useful"][value="3"]').check({ force: true });
+    await p.locator('input[name="fb-clear"][value="3"]').check({ force: true });
+    await p.click('[data-a="fb-send"]');
+    await p.waitForFunction(() => /Odoslané/.test(document.querySelector(".fb-net").textContent));
+    const body = JSON.parse(global.__fb);
+    assert.strictEqual(body.useful, 3);
+    await p.close();
+  });
+  await test("workshop: výber normy ISO 690 / APA 7 mení zoznam literatúry", async () => {
+    const p = await fresh("#/modul/9", { clear: true });
+    await p.click('[data-a="sample"]'); await p.click('[data-step="10"]');
+    assert.match(await p.textContent('[id$="refs"]'), /CALLARI, Tiziana C\. a PUPPIONE, Lucia, \(2025\)\./);
+    await p.selectOption('[data-p="refStyle"]', "apa");
+    assert.match(await p.textContent('[id$="refs"]'), /Callari, T\. C\., & Puppione, L\. \(2025\)\./);
+    await p.close();
+  });
+  await test("domovská stránka ukazuje postup a štítky modulov", async () => {
+    const p = await fresh("#/modul/1", { clear: true });
+    await p.click('[data-act="mod-done"]');
+    await p.goto(BASE + "index.html#/"); await p.waitForSelector(".modgrid");
+    assert.match(await p.textContent('.modcard[href="#/modul/1"]'), /Dokončené/);
+    assert.match(await p.textContent('.modcard[href="#/modul/9"]'), /Dobrovoľné/);
+    assert.strictEqual(await p.locator(".modcard .mc-bar").count(), 10);
     await p.close();
   });
 

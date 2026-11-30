@@ -20,7 +20,7 @@
       { t: "p", x: "Odborné články majú takmer vždy rovnakú kostru. Keď ju poznáš, vieš, **kde čo hľadať**, a nemusíš rozumieť každému slovu. Najčastejšia kostra v empirických štúdiách sa označuje IMRaD (Introduction, Methods, Results, and Discussion)." },
       { t: "fig", name: "imrad", cap: "Typická štruktúra článku a odporúčané poradie čítania. Nie všetky články majú samostatnú Literature review a niektoré majú iné pomenovania častí." },
       {
-        t: "table", rowHead: true, head: ["Časť", "Čo obsahuje", "Čo v nej hľadáš"], cap: "Časti odborného článku",
+        t: "table", as: "cards", rowHead: true, head: ["Časť", "Čo obsahuje", "Čo v nej hľadáš"], cap: "Časti odborného článku",
         rows: [
           ["Abstract", "stručné zhrnutie celého článku (cieľ, metóda, výsledky, záver)", "či je téma relevantná; základné informácie o štúdii"],
           ["Introduction", "dôvod štúdie, problém, výskumná otázka", "**cieľ a otázka**; prečo je téma dôležitá"],
@@ -34,7 +34,7 @@
       },
       { t: "h3", x: "Odporúčaný postup čítania" },
       {
-        t: "steps", items: [
+        t: "reveal", label: "Ukáž ďalší krok", items: [
           { h: "Názov a abstrakt", x: "O čom to je? Je to **empirická štúdia**, prehľad alebo názorový text? Zhoduje sa téma s tvojou otázkou? Ak nie, skonči." },
           { h: "Cieľ výskumu", x: "Prečítaj záver Introduction. Hľadaj vety typu „The aim of this study…“, „This paper seeks to…“." },
           { h: "Metodika", x: "Aká vzorka (koľko, kto)? Akým nástrojom (dotazník, rozhovor, experiment, analýza dokumentov)? Aké obdobie? Ak metodika chýba alebo je nejasná, výsledky ber opatrne." },
@@ -117,12 +117,12 @@
       },
       {
         t: "mq", id: "m6-q1", q: "Kde v článku nájdeš najskôr obmedzenia štúdie (čo sa z nej nedá vyvodiť)?",
-        opts: ["V názve", "V časti Discussion (prípadne Limitations)", "V zozname literatúry", "V poďakovaní"], correct: 1,
+        opts: ["V časti Discussion (prípadne Limitations)", "V názve", "V zozname literatúry", "V poďakovaní"], correct: 0,
         why: "Autori obmedzenia opisujú zvyčajne v diskusii alebo v samostatnej podčasti Limitations. Abstrakt ich často vynechá.",
       },
       {
         t: "mq", id: "m6-q2", q: "Čo urobíš ako **prvé**, keď dostaneš nový článok?",
-        opts: ["Prečítam celý článok od začiatku", "Prečítam názov a abstrakt a rozhodnem, či je relevantný", "Skopírujem záver do práce", "Prejdem priamo na zoznam literatúry"], correct: 1,
+        opts: ["Prečítam celý článok od začiatku", "Skopírujem záver do práce", "Prečítam názov a abstrakt a rozhodnem, či je relevantný", "Prejdem priamo na zoznam literatúry"], correct: 2,
         why: "Názov a abstrakt ti za minútu povedia, či sa vôbec oplatí pokračovať. Až potom čítaš ďalšie časti podľa postupu v tomto module.",
       },
       {

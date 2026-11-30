@@ -22,14 +22,13 @@
 <body>
 <a class="skip" href="#main">Preskočiť na obsah</a>
 <header class="topbar">
-  <button type="button" class="tbtn menu-btn" id="menu-btn" aria-label="Otvoriť navigáciu" aria-controls="side"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <a class="brand" href="#/" aria-label="OD INFORMÁCIE K POZNANIU, domov"><span class="mark" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></svg></span><span class="t">OD INFORMÁCIE K POZNANIU<small>Manuál odborných zdrojov a AI</small></span></a>
   <span class="spacer"></span>
   <div class="prog" id="prog-meter" role="progressbar" aria-label="Postup v manuáli" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><span id="prog-txt">0 / 10 modulov</span><span class="bar"><i id="prog-bar"></i></span></div>
+  <button type="button" class="tbtn menu-btn" id="menu-btn" aria-label="Moduly: otvoriť ponuku" aria-expanded="false" aria-controls="menu-pop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span class="lbl">Moduly</span></button>
   <a class="tbtn" href="tlac.html" target="_blank" rel="noopener" aria-label="Tlač celého manuálu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6"/><path d="M7 17H4v-7h16v7h-3"/><path d="M7 14h10v7H7z"/></svg><span class="lbl">Tlač</span></a>
+  <div class="menu-pop" id="menu-pop" role="region" aria-label="Ponuka modulov" hidden></div>
 </header>
-<aside class="side" id="side" aria-label="Navigácia manuálu"><div id="side-nav"></div></aside>
-<div class="scrim" aria-hidden="true"></div>
 <main id="main" tabindex="-1">
   <noscript>
     <div class="page">
@@ -44,7 +43,10 @@
 <script src="js/store.js"></script>
 <script src="js/render.js"></script>
 <script src="js/diagrams.js"></script>
+<script src="js/blocks.js"></script>
+<script src="js/config.js"></script>
 <script src="js/apa.js"></script>
+<script src="js/iso690.js"></script>
 <script src="js/content/pubs.js"></script>
 <script src="js/content/tools.js"></script>
 <script src="js/content/prompts.js"></script>
@@ -67,6 +69,8 @@
 <script src="js/widgets/citebuilder.js"></script>
 <script src="js/widgets/paraphrase.js"></script>
 <script src="js/widgets/template.js"></script>
+<script src="js/widgets/promptbuilder.js"></script>
+<script src="js/widgets/articleeval.js"></script>
 <script src="js/widgets/workshop.js"></script>
 <script src="js/widgets/quiz.js"></script>
 <script src="js/views.js"></script>

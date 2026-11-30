@@ -25,6 +25,13 @@
       text: "Pomôž mi overiť dôveryhodnosť nasledujúceho zdroja: [ODKAZ ALEBO BIBLIOGRAFICKÝ ZÁZNAM]. Skontroluj identitu autorov, vydavateľa, časopis, rok vydania, DOI, existenciu publikácie a dostupné informácie o jej metodike. Nevyvodzuj závery na základe samotného názvu alebo abstraktu. Rozdeľ overené údaje, neoverené údaje a potenciálne riziká.",
     },
     {
+      id: "p-undermind", title: "Výskumný cieľ pre hĺbkové vyhľadávanie (Undermind, po anglicky)",
+      when: "Pred hĺbkovým vyhľadávaním vedeckej literatúry v nástroji Undermind (používanie je dovolené od 18 rokov). Cieľ má byť samostatný text v angličtine: téma, kontext, čo chceš zistiť a čo nie.",
+      fill: "[TOPIC IN ENGLISH] (téma anglicky, použi odborné pojmy z modulu 3), [CONTEXT IN ENGLISH] (kontext: kto, kde, v akej situácii), [WHAT TO EXCLUDE] (čo vylúčiť).",
+      evaluate: "Pozri zoznam od najvyššej zhody, ale **každý DOI otvor a over** (Crossref). Ak sú výsledky mimo, spresni kontext a hľadaj znova.",
+      text: "I am looking for peer-reviewed studies on [TOPIC IN ENGLISH]. Context: [CONTEXT IN ENGLISH]. I am interested in reported benefits, risks, and how the effects were evaluated. Please exclude [WHAT TO EXCLUDE].",
+    },
+    {
       id: "p-klucove", title: "Kľúčové slová, synonymá a odborné výrazy (SK → EN)",
       when: "Na začiatku rešerše, keď poznáš tému len slovensky alebo bežnými slovami.",
       fill: "[TÉMA SLOVENSKY] a stručne kontext (napr. „vzdelávanie zamestnancov vo firmách“).",

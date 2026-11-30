@@ -24,6 +24,35 @@
       var st = S.get("quiz.state", null) || { answers: {}, cur: 0, done: false };
       var Q = MZ.quiz;
       function save() { S.set("quiz.state", st); }
+      /* ---------- spätná väzba ---------- */
+      var FB_MODS = MZ.modules.filter(function (m) { return m.id <= 9; });
+      function rate(name, val) {
+        return '<div class="rate" role="radiogroup" aria-labelledby="fb-' + name + '-l">' + [1, 2, 3, 4, 5].map(function (n) { return '<label><input type="radio" name="fb-' + name + '" value="' + n + '"' + (val === n ? " checked" : "") + "><span>" + n + "</span></label>"; }).join("") + '</div><div class="rate-legend"><span>vôbec nie</span><span>veľmi</span></div>';
+      }
+      function fbHtml(pct) {
+        var fb = S.get("fb.data", null);
+        var c = MZ.config || {};
+        var where = c.feedbackEndpoint ? "Po odoslaní sa spätná väzba pošle na server školy (adresu nastavil správca manuálu). Neobsahuje meno ani osobné údaje." : c.feedbackMailto ? "Spätná väzba sa uloží v tvojom prehliadači a môžeš ju odoslať e-mailom." : "Spätná väzba je anonymná a zostane len v tvojom prehliadači. Ak ju od teba učiteľ chce, skopíruj ju alebo si ju stiahni.";
+        if (fb) {
+          return '<div class="fb-form" id="fb-form"><div class="fh">' + MZ.ic("heart") + 'Spätná väzba</div><div class="fb"><div class="fb-thanks"><strong>Ďakujeme!</strong> Tvoja spätná väzba je uložená (užitočnosť ' + fb.useful + "/5, zrozumiteľnosť " + fb.clear + "/5).</div>" + fbActions(fb) + '<div class="btn-row"><button type="button" class="btn sm" data-a="fb-edit">Upraviť</button></div></div></div>';
+        }
+        return '<div class="fb-form" id="fb-form"><div class="fh">' + MZ.ic("heart") + 'Spätná väzba na kurz <span style="font-weight:500;font-size:.85rem;margin-left:8px">asi 1 minúta</span></div><div class="fb">' +
+          '<div class="f"><label id="fb-useful-l">Ako užitočný pre teba kurz bol? <span class="hint">(povinné)</span></label>' + rate("useful", 0) + "</div>" +
+          '<div class="f"><label id="fb-clear-l">Ako zrozumiteľný bol obsah? <span class="hint">(povinné)</span></label>' + rate("clear", 0) + "</div>" +
+          '<div class="f"><label for="fb-best">Ktorý modul ti pomohol najviac? <span class="hint">(dobrovoľné)</span></label><select id="fb-best"><option value="">– nevyberám –</option>' + FB_MODS.map(function (m) { return '<option value="' + m.id + '">Modul ' + m.id + ": " + U.esc(m.short) + "</option>"; }).join("") + "</select></div>" +
+          '<div class="f"><label for="fb-comment">Čo by sa dalo zlepšiť, alebo čo ti chýbalo? <span class="hint">(dobrovoľné; nepíš tam meno ani osobné údaje)</span></label><textarea id="fb-comment" rows="3" maxlength="800"></textarea></div>' +
+          '<p class="small mute">' + U.esc(where) + '</p><div class="fb-msg callout warn" hidden>' + MZ.ic("alert") + "<div>Vyber hodnotenie užitočnosti aj zrozumiteľnosti (1 – 5).</div></div>" +
+          '<div class="btn-row"><button type="button" class="btn primary" data-a="fb-send" data-pct="' + pct + '">' + MZ.ic("check") + "Uložiť spätnú väzbu</button></div></div></div>";
+      }
+      function fbText(fb) {
+        return "Spätná väzba na kurz „Od informácie k poznaniu“\nUžitočnosť: " + fb.useful + "/5\nZrozumiteľnosť: " + fb.clear + "/5\nNajviac pomohol modul: " + (fb.best || "neuvedené") + "\nKomentár: " + (fb.comment || "–") + "\nSkóre v teste: " + fb.score + " %\nDátum: " + fb.date;
+      }
+      function fbActions(fb) {
+        var c = MZ.config || {};
+        return '<div class="btn-row"><button type="button" class="btn sm" data-a="fb-copy">' + MZ.ic("copy") + "Skopírovať</button><button type=\"button\" class=\"btn sm\" data-a=\"fb-dl\">" + MZ.ic("download") + "Stiahnuť (JSON)</button>" +
+          (c.feedbackMailto ? '<a class="btn sm" href="mailto:' + U.esc(c.feedbackMailto) + "?subject=" + encodeURIComponent("Spätná väzba na kurz") + "&body=" + encodeURIComponent(fbText(fb)) + '">' + MZ.ic("ext") + "Odoslať e-mailom</a>" : "") + "</div>" + (c.feedbackEndpoint ? '<p class="small mute fb-net" aria-live="polite"></p>' : "");
+      }
+
       function progressBar() {
         var n = Object.keys(st.answers).length;
         return '<div class="quiz-progress"><span>' + n + " / " + Q.length + '</span><div class="bar"><i style="width:' + (100 * n / Q.length) + '%"></i></div></div>';
@@ -59,6 +88,7 @@
             return '<details class="acc"><summary>' + MZ.ic("chev", "chev") + "Modul " + q.mod + ": " + U.inl(q.q.length > 110 ? q.q.slice(0, 110) + "…" : q.q) + '</summary><div class="ab"><p><strong>Tvoja odpoveď:</strong> ' + L[st.answers[q.id]] + ". " + U.inl(q.opts[st.answers[q.id]]) + "</p><p><strong>Správne riešenie:</strong> " + L[q.correct] + ". " + U.inl(q.opts[q.correct]) + "</p><p>" + U.inl(q.why) + "</p></div></details>";
           }).join("");
         }
+        h += fbHtml(r.pct);
         h += '<div class="btn-row"><button type="button" class="btn primary" data-a="again">' + MZ.ic("refresh") + 'Zopakovať test</button><button type="button" class="btn" data-a="print">' + MZ.ic("print") + 'Vytlačiť výsledok</button><a class="btn" href="#/zdroje">Použité zdroje</a></div>';
         el.innerHTML = h;
         var mark = S.get("progress", {}); mark[10] = Object.assign({}, mark[10], { seen: true, done: true, score: r.pct }); S.set("progress", mark);
@@ -71,6 +101,7 @@
           var q = Q[st.cur];
           st.answers[q.id] = +opt.getAttribute("data-i");
           save(); el._focusNext = true; renderQ();
+          MZ.emit && MZ.emit("quiz");
           return;
         }
         var b = e.target.closest("[data-a]");
@@ -83,6 +114,22 @@
         } else if (a === "prev") { st.cur = Math.max(0, st.cur - 1); save(); renderQ(); }
         else if (a === "again") { if (!window.confirm("Začať test odznova? Predchádzajúce odpovede sa vymažú.")) return; st = { answers: {}, cur: 0, done: false }; save(); render(); el.scrollIntoView({ behavior: "smooth", block: "start" }); }
         else if (a === "print") U.printNode(el, "Záverečný test: výsledok");
+        else if (a === "fb-send") {
+          var useful = el.querySelector('input[name="fb-useful"]:checked'), clear = el.querySelector('input[name="fb-clear"]:checked');
+          if (!useful || !clear) { el.querySelector(".fb-msg").hidden = false; return; }
+          var fb = { useful: +useful.value, clear: +clear.value, best: el.querySelector("#fb-best").value, comment: el.querySelector("#fb-comment").value.trim(), score: +b.getAttribute("data-pct"), date: U.today() };
+          S.set("fb.data", fb);
+          var cfg = MZ.config || {};
+          el.querySelector("#fb-form").outerHTML = fbHtml(fb.score);
+          if (cfg.feedbackEndpoint && window.fetch) {
+            var net = el.querySelector(".fb-net");
+            fetch(cfg.feedbackEndpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(fb) }).then(function (r) { if (net) net.textContent = r.ok ? "Odoslané. Ďakujeme." : "Odoslanie zlyhalo (" + r.status + "). Spätná väzba zostala uložená v prehliadači."; }, function () { if (net) net.textContent = "Odoslanie zlyhalo. Spätná väzba zostala uložená v prehliadači."; });
+          }
+          U.toast("Spätná väzba uložená");
+        }
+        else if (a === "fb-edit") { S.del("fb.data"); el.querySelector("#fb-form").outerHTML = fbHtml(MZ.quizScore(st.answers).pct); }
+        else if (a === "fb-copy") U.copyText(fbText(S.get("fb.data", {}))).then(function (ok) { U.toast(ok ? "Spätná väzba skopírovaná" : "Kopírovanie sa nepodarilo"); });
+        else if (a === "fb-dl") U.download("spatna-vazba-" + U.today() + ".json", JSON.stringify(S.get("fb.data", {}), null, 2), "application/json");
       });
       render();
     },

@@ -2,6 +2,15 @@
    Citačné ukážky = overené publikácie z pubs.js. Zhoda s generátorom citácií sa kontroluje v tests/. */
 (function () {
   var MZ = (window.MZ = window.MZ || {});
+  var CD = "2026-11-30"; /* dátum citovania v ukážkach ISO 690 */
+  function P(id) { return MZ.pub(id); }
+  function isoRef(id) { return MZ.iso.reference(P(id), CD); }
+  function isoIn(id, k) { return MZ.iso.inText(P(id).authors, P(id).year, k); }
+  function recLines(ids) {
+    return '<div class="out apa" style="font-family:var(--f);white-space:normal;text-indent:0;padding-left:var(--s2)">' + ids.map(function (r) {
+      return '<p style="padding-left:2rem;text-indent:-2rem;margin:0 0 10px"><strong>' + r[0] + ":</strong> " + isoRef(r[1]) + "</p>";
+    }).join("") + "</div>";
+  }
 
   MZ.modules.push({
     id: 7, short: "Použitie zdroja v texte", icon: "quote", min: 60,
@@ -78,7 +87,64 @@
         ],
       },
 
-      { t: "h3", x: "Citovanie podľa APA 7: pravidlá" },
+      { t: "h3", x: "Citácia v texte a záznam na konci: dve časti jednej citácie" },
+      { t: "p", x: "Každý zdroj citujete **dvakrát**: krátko **v texte** (aby čitateľ videl, odkiaľ informácia pochádza) a **úplne na konci dokumentu** (aby zdroj vedel nájsť). Obe časti sa musia zhodovať. Klikni na citáciu v texte." },
+      {
+        t: "citeflow",
+        before: "Vymyslených bolo 55 % citácií staršieho modelu a 18 % novšieho",
+        cite: isoIn("walters2023", "paren"), after: ".",
+        noteText: "V texte stačí **autor a rok** (pri doslovnej citácii aj strana).",
+        record: isoRef("walters2023"),
+        noteRec: "Na konci je **úplný bibliografický záznam**: autori, rok, názov, zdroj, ročník, číslo, DOI a dátum citovania. Zoznam sa radí abecedne.",
+      },
+      { t: "h4", x: "Z čoho sa záznam skladá (klikni na časť)" },
+      {
+        t: "anatomy", parts: MZ.iso.parts(P("walters2023"), CD),
+      },
+      { t: "h3", x: "Citovanie podľa normy: ISO 690 alebo APA 7" },
+      { t: "p", x: "Ktorú normu použiť, určuje **tvoja škola alebo školiteľ**. Na slovenských školách sa najčastejšie používa **ISO 690**, v zahraničných odborných článkoch často APA. Vyber normu:" },
+      {
+        t: "tabs", tabs: [
+          {
+            t: "ISO 690 (slovenské školy)", blocks: [
+              { t: "p", x: "**ISO 690** je medzinárodná norma o bibliografických odkazoch a citáciách (najnovšie vydanie ISO 690:2021). Na Slovensku ju preberá **STN ISO 690:2022**. Norma pozná tri systémy citovania v texte:", tag: "fakt" },
+              {
+                t: "tiles", cols: 3, items: [
+                  { ic: "user", kind: "signal", t: "Systém mena a dátumu", x: "Harvardský systém. V texte (Autor, rok), na konci zoznam abecedne. **Najčastejší na školách a použitý nižšie.**" },
+                  { ic: "hash", t: "Číselný systém", x: "Vancouverský systém. V texte číslo zdroja [5], zoznam podľa poradia prvej citácie." },
+                  { ic: "pin", t: "Priebežné poznámky", x: "Číslo v texte odkazuje na poznámku (zvyčajne pod čiarou) s odkazom na zdroj." },
+                ],
+              },
+              { t: "h4", x: "Citácia v texte (systém mena a dátumu)" },
+              {
+                t: "table", as: "cards", rowHead: true, head: ["Situácia", "V zátvorke", "Autor v texte vety"], cap: "Citácie v texte podľa ISO 690",
+                rows: [
+                  ["1 autor", isoIn("gusenbauer2019", "paren"), isoIn("gusenbauer2019", "narr")],
+                  ["2 autori", isoIn("walters2023", "paren"), isoIn("walters2023", "narr")],
+                  ["3 autori", isoIn("chen2020", "paren"), isoIn("chen2020", "narr")],
+                  ["4 a viac autorov", isoIn("zawacki2019", "paren"), isoIn("zawacki2019", "narr")],
+                  ["Inštitúcia", isoIn("oecd2023", "paren"), isoIn("oecd2023", "narr")],
+                  ["Doslovná citácia so stranou", "(Pavlík, 2019, s. 6)", "Pavlík (2019, s. 6)"],
+                ],
+              },
+              { t: "p", x: "Pri viacerých zdrojoch naraz sa oddelia bodkočiarkou: (Callari a Puppione, 2025; Zawacki-Richter et al., 2019). Ak má autor v jednom roku viac prác, rok sa doplní písmenom (2021a, 2021b). Ukážka s „Pavlík“ je ilustračná.", tag: "metodika" },
+              { t: "h4", x: "Zoznam použitej literatúry (úplné záznamy na konci)" },
+              {
+                t: "html", x: recLines([["Článok, 1 autor", "gusenbauer2019"], ["Článok, 2 autori", "walters2023"], ["Článok, 3 autori", "chen2020"], ["Správa inštitúcie", "oecd2023"], ["Štatistika (dataset)", "eurostat_trng"]]),
+              },
+              {
+                t: "tiles", cols: 2, items: [
+                  { ic: "list", t: "Poradie", x: "Zoznam sa radí **abecedne** podľa priezviska prvého autora a potom podľa roka." },
+                  { ic: "user", t: "Autori", x: "PRIEZVISKO veľkými písmenami, potom meno. Viac autorov oddeľuje bodkočiarka, posledného spája „a“. Pri 6 a viac autoroch prvý a „et al.“ (podľa školy aj všetci)." },
+                  { ic: "link", t: "DOI a online zdroj", x: "Zapíš ako odkaz `https://doi.org/…` po slovách „Dostupné na:“ a za ním dátum citovania." },
+                  { ic: "check", t: "Zhoda s textom", x: "Každá citácia v texte má záznam v zozname a naopak." },
+                ],
+              },
+              { t: "callout", kind: "warn", title: "Tvar sa líši podľa školy", x: "Metodiky škôl sa v detailoch odlišujú: „Dostupné na:“ alebo „Dostupné z:“, „[citované 2026-11-30]“ alebo „[cit. 2026-11-30]“, počet uvádzaných autorov, čiarka za autorom. Ukážky vychádzajú z metodík UPJŠ a UKF k STN ISO 690:2022. **Vždy porovnaj výsledok so vzorom svojej školy.** Zápis čísla článku (keď časopis nemá strany) som z metodík nevedel potvrdiť: over ho u svojej školy." },
+            ],
+          },
+          { t: "APA 7", blocks: [
+            { t: "p", x: "**APA 7** (American Psychological Association) je ďalšia bežná norma, najmä v zahraničných odborných článkoch. V príkladoch o parafráze nižšie je zápis podľa APA: v zátvorke sa píše „&“ (podľa ISO 690 „a“)." },
       { t: "p", x: "APA (American Psychological Association) 7. vydanie je jeden z najpoužívanejších štýlov. **Vždy sa však najprv riaď pokynmi svojej školy alebo školiteľa**, môžu žiadať iný štýl." },
       {
         t: "table", rowHead: true, head: ["Počet autorov", "V zátvorke", "V texte (naratívne)", "Zoznam literatúry"], cap: "Citovanie podľa počtu autorov",
@@ -129,7 +195,22 @@
           { t: "p", x: "V texte: (OpenAI, [rok]). **Dôležité:** to, že si AI použil, ešte neznamená, že môžeš citovať jej tvrdenia ako fakty. Fakty cituješ z **pôvodných zdrojov**. Transparentný zápis použitia AI nájdeš v module 8.", tag: "metodika" },
         ],
       },
-
+          ] },
+        ],
+      },
+      { t: "h3", x: "Nástroje, ktoré s citovaním pomôžu" },
+      { t: "p", x: "Citáciu nemusíš písať ručne. Pomôcť môže nástroj na správu zdrojov alebo generátor citácií. **Žiadny z nich nenahrádza tvoju kontrolu.**" },
+      { t: "toolgrid", groups: [{ t: "Správa zdrojov a generátory citácií", x: "Klikni na kartičku pre podrobnosti.", ids: ["zotero", "mybib"], cols: 2 }] },
+      {
+        t: "callout", kind: "bad", title: "Vygenerovanú citáciu vždy skontroluj a uprav", blocks: [
+          { t: "ul", items: [
+            "Údaje sa často načítajú automaticky z webu a môžu byť **neúplné alebo chybné** (autori, rok, časopis, DOI).",
+            "Nástroj nemusí poznať **presný tvar normy**, ktorú vyžaduje tvoja škola (ISO 690 má viac variantov). Porovnaj s ukážkou zo školy.",
+            "Porovnaj údaje s Crossrefom a doplň, čo chýba (napr. DOI, dátum citovania).",
+            "Skontroluj, že každá citácia v texte má záznam v zozname a naopak.",
+          ] },
+        ],
+      },
       { t: "h3", x: "Čo je plagiátorstvo a ako sa mu vyhnúť" },
       {
         t: "compare", cols: [
@@ -193,28 +274,18 @@
       { t: "widget", name: "paraphraseTest" },
       {
         t: "mq", id: "m7-q1", q: "Ako správne zapíšeš v texte (v zátvorke) citáciu práce **Chen, Chen a Lin (2020)**?",
-        opts: ["(Chen, Chen, & Lin, 2020)", "(Chen et al., 2020)", "(Chen a spol., 2020, 1. vydanie)", "(2020, Chen)"], correct: 1,
+        opts: ["(Chen, Chen, & Lin, 2020)", "(Chen a spol., 2020, 1. vydanie)", "(2020, Chen)", "(Chen et al., 2020)"], correct: 3,
         why: "Podľa APA 7 sa pri troch a viac autoroch píše už pri prvej citácii skrátená forma „Prvý autor et al., rok“. V zozname literatúry uvedieš všetkých troch autorov.",
       },
       {
         t: "mq", id: "m7-q2", q: "Ktorý záznam v zozname literatúry je vo forme APA 7 správny?",
-        opts: [
-          "Gusenbauer, Michael (2019) Google Scholar to overshadow them all, Scientometrics 118: 177-214, doi:10.1007/s11192-018-2958-5",
-          "Gusenbauer, M. (2019). Google Scholar to overshadow them all? Comparing the sizes of 12 academic search engines and bibliographic databases. *Scientometrics, 118*(1), 177–214. https://doi.org/10.1007/s11192-018-2958-5",
-          "M. Gusenbauer, „Google Scholar to overshadow them all?“, Scientometrics, roč. 118, 2019.",
-          "Gusenbauer M. 2019. Google Scholar To Overshadow Them All? Scientometrics. Retrieved from the Internet.",
-        ], correct: 1,
+        opts: ["Gusenbauer, Michael (2019) Google Scholar to overshadow them all, Scientometrics 118: 177-214, doi:10.1007/s11192-018-2958-5", "Gusenbauer, M. (2019). Google Scholar to overshadow them all? Comparing the sizes of 12 academic search engines and bibliographic databases. *Scientometrics, 118*(1), 177–214. https://doi.org/10.1007/s11192-018-2958-5", "M. Gusenbauer, „Google Scholar to overshadow them all?“, Scientometrics, roč. 118, 2019.", "Gusenbauer M. 2019. Google Scholar To Overshadow Them All? Scientometrics. Retrieved from the Internet."], correct: 1,
         why: "Správny záznam má priezvisko a iniciálu, rok v zátvorke s bodkou, názov článku, kurzívou názov časopisu a ročník, číslo v zátvorke, strany s pomlčkou a DOI ako odkaz. Ostatné možnosti miešajú iné štýly alebo vynechávajú údaje.",
       },
       {
         t: "mq", id: "m7-q3", q: "Originál: „55 % citácií GPT-3.5, ale len 18 % citácií GPT-4 je vymyslených.“ Ktorá z možností je **správna parafráza**?",
-        opts: [
-          "„ChatGPT si vymýšľa väčšinu citácií (Walters & Wilder, 2023).“",
-          "„V tomto súbore dokumentov bolo 55 % citácií GPT-3.5 a 18 % citácií GPT-4 vymyslených.“",
-          "„Walters a Wilder (2023) zistili, že staršia verzia vymyslela vyše polovicu citácií a novšia menej než pätinu.“",
-          "„ChatGPT-3.5 si vymýšľa 55 % citácií a GPT-4 18 %.“",
-        ], correct: 2,
-        why: "Možnosť C má vlastnú štruktúru a zdroj a zachováva rozsah tvrdenia (starší model vs. novší). A skresľuje (väčšina platí len pre GPT-3.5), B je prekladový plagiát bez zdroja a D nemá zdroj.",
+        opts: ["„Walters a Wilder (2023) zistili, že staršia verzia vymyslela vyše polovicu citácií a novšia menej než pätinu.“", "„ChatGPT si vymýšľa väčšinu citácií (Walters & Wilder, 2023).“", "„V tomto súbore dokumentov bolo 55 % citácií GPT-3.5 a 18 % citácií GPT-4 vymyslených.“", "„ChatGPT-3.5 si vymýšľa 55 % citácií a GPT-4 18 %.“"], correct: 0,
+        why: "Správna parafráza má vlastnú štruktúru aj zdroj a zachováva rozsah tvrdenia (starší model vs. novší). Verzia „ChatGPT si vymýšľa väčšinu“ skresľuje (väčšina platí len pre GPT-3.5), doslovný preklad je prekladový plagiát bez zdroja a posledná verzia nemá zdroj.",
       },
       {
         t: "task", id: "m7-t1", title: "Vlastný odsek s dvoma zdrojmi (nanečisto)",

@@ -25,7 +25,7 @@
       },
       { t: "h3", x: "Ako AI skreslí informáciu: ilustračné príklady" },
       {
-        t: "table", rowHead: true, head: ["Riziko", "Ilustračný príklad", "Správne"], cap: "Ilustračné príklady chýb AI",
+        t: "table", as: "cards", rowHead: true, head: ["Riziko", "Ilustračný príklad", "Správne"], cap: "Ilustračné príklady chýb AI",
         rows: [
           ["Zámena percent a percentuálnych bodov", "Podiel vzrástol z 10 % na 12 %. AI napíše: „vzrástol o 2 %“.", "Vzrástol o **2 percentuálne body** (relatívne o 20 %). Čísla v príklade sú vymyslené."],
           ["Vynechané obmedzenie", "Štúdia Callari & Puppione (2025) skúmala **vnímanie** 357 zamestnancov jednej spoločnosti. AI napíše: „AI zlepšuje učenie zamestnancov.“", "„Zamestnanci jednej spoločnosti vnímajú, že nástroj podporuje ich učenie.“ Vnímanie ≠ zmeraný efekt, jedna firma ≠ všetky firmy."],
@@ -34,26 +34,28 @@
         ],
       },
       { t: "h3", x: "Čo môžeš a čo nemôžeš delegovať na AI" },
+      { t: "h4", x: "Môžeš delegovať (a výsledok skontrolovať)" },
       {
-        t: "compare", cols: [
-          { kind: "good", t: "Môžeš (s kontrolou)", items: [
-            "navrhnúť **kľúčové slová a synonymá**, preklad pojmov,",
-            "vysvetliť **pojem** inými slovami,",
-            "navrhnúť **štruktúru** projektu alebo odseku,",
-            "**zhrnúť text, ktorý si vložil** (potom porovnaj s originálom),",
-            "dať **spätnú väzbu** na tvoj text (jasnosť, logika),",
-            "**otestovať ťa** otázkami z témy,",
-            "skontrolovať formu zoznamu literatúry (existenciu nie).",
-          ] },
-          { kind: "bad", t: "Nesmieš", items: [
-            "nechať ju **napísať text**, ktorý odovzdáš ako vlastný,",
-            "**vymýšľať alebo dopĺňať citácie, DOI, údaje**,",
-            "**rozhodovať o dôveryhodnosti** zdroja za teba,",
-            "**nahradiť čítanie** pôvodného článku,",
-            "nechať ju **generovať dáta** alebo citáty,",
-            "vkladať **osobné údaje** a dôverné dokumenty,",
-            "používať ju bez dodržania **vekových podmienok** a **pravidiel školy**.",
-          ] },
+        t: "tiles", cols: 4, items: [
+          { ic: "hash", kind: "good", t: "Kľúčové slová", x: "Návrh pojmov, synoným a preklad výrazov." },
+          { ic: "bulb", kind: "good", t: "Vysvetlenie pojmu", x: "Pojem inými slovami." },
+          { ic: "layers", kind: "good", t: "Štruktúra", x: "Návrh osnovy projektu alebo odseku." },
+          { ic: "doc", kind: "good", t: "Zhrnutie vloženého textu", x: "Potom ho porovnaj s originálom." },
+          { ic: "eye", kind: "good", t: "Spätná väzba", x: "Jasnosť a logika tvojho textu." },
+          { ic: "target", kind: "good", t: "Precvičovanie", x: "Otázky na tému, ktorú sa učíš." },
+          { ic: "list", kind: "good", t: "Forma zoznamu literatúry", x: "Existenciu zdrojov AI neoverí." },
+        ],
+      },
+      { t: "h4", x: "Nesmieš delegovať" },
+      {
+        t: "tiles", cols: 4, items: [
+          { ic: "x", kind: "bad", t: "Písanie za teba", x: "Text, ktorý odovzdáš ako vlastný." },
+          { ic: "x", kind: "bad", t: "Vymýšľanie citácií", x: "DOI, citácie a údaje dopĺňaš ty." },
+          { ic: "x", kind: "bad", t: "Rozhodnutie o dôveryhodnosti", x: "Zdroj posudzuješ ty (10 kritérií)." },
+          { ic: "x", kind: "bad", t: "Náhrada čítania", x: "Pôvodný článok si prečítaj sám." },
+          { ic: "x", kind: "bad", t: "Generovanie dát a citátov", x: "Nič si nevymýšľaj ani nenechaj vymyslieť." },
+          { ic: "lock", kind: "bad", t: "Osobné údaje", x: "Neposielaj mená, adresy ani dôverné texty." },
+          { ic: "alert", kind: "warn", t: "Podmienky a pravidlá", x: "Dodrž vek nástrojov a pravidlá školy." },
         ],
       },
       { t: "p", x: "Rozhodovacia otázka: „Ak by mi niekto vzal AI, dokázal by som ten výstup **vysvetliť, obhájiť a overiť**?“ Ak nie, dal si jej zodpovednosť, ktorú máš ty.", tag: "metodika" },
@@ -105,15 +107,45 @@
       { t: "callout", kind: "tip", title: "Tvoj doplnok k učeniu, nie náhrada", x: "Najväčší prínos AI je, že ti **vysvetlí** to, čomu nerozumieš. Skús vlastnými slovami zopakovať, čo ti povedala. Ak sa to nepodarí, pýtaj sa ďalej alebo hľadaj iný zdroj." },
     ],
     tryit: [
+      {
+        t: "mq", id: "m8-s1", group: "sorter", groupTitle: "Môžem to delegovať na AI?", fixed: true, q: "AI navrhne kľúčové slová k mojej téme.",
+        opts: ["Môžem (a výsledok skontrolujem)", "Nesmiem", "Záleží na pravidlách školy"], correct: 0,
+        why: "Návrh pojmov je pomoc, ktorú vieš hneď otestovať vo vyhľadávači. Pojmy, ktorým nerozumieš, vyraď.",
+      },
+      {
+        t: "mq", id: "m8-s2", group: "sorter", fixed: true, q: "AI vymyslí DOI a citácie, ktoré mi chýbajú v zozname literatúry.",
+        opts: ["Môžem (a výsledok skontrolujem)", "Nesmiem", "Záleží na pravidlách školy"], correct: 1,
+        why: "Citácie a DOI musíš dohľadať a overiť sám (Crossref). AI ich môže vymyslieť (Walters & Wilder, 2023).",
+      },
+      {
+        t: "mq", id: "m8-s3", group: "sorter", fixed: true, q: "AI napíše odsek, ktorý odovzdám ako svoj.",
+        opts: ["Môžem (a výsledok skontrolujem)", "Nesmiem", "Záleží na pravidlách školy"], correct: 1,
+        why: "Text vydávaný za vlastný je plagiát. Zodpovednosť za obsah a závery máš ty.",
+      },
+      {
+        t: "mq", id: "m8-s4", group: "sorter", fixed: true, q: "AI opraví gramatiku v mojom hotovom texte.",
+        opts: ["Môžem (a výsledok skontrolujem)", "Nesmiem", "Záleží na pravidlách školy"], correct: 2,
+        why: "Záleží na pravidlách školy a učiteľa. Ak je to dovolené, použitie AI uveď v hlásení.",
+      },
+      {
+        t: "mq", id: "m8-s5", group: "sorter", fixed: true, q: "AI mi vysvetlí pojem, ktorému nerozumiem.",
+        opts: ["Môžem (a výsledok skontrolujem)", "Nesmiem", "Záleží na pravidlách školy"], correct: 0,
+        why: "Vysvetlenie je v poriadku, ak ho porovnáš s odborným zdrojom a vlastnými slovami zopakuješ.",
+      },
+      {
+        t: "mq", id: "m8-s6", group: "sorter", fixed: true, q: "AI rozhodne, či je zdroj dôveryhodný.",
+        opts: ["Môžem (a výsledok skontrolujem)", "Nesmiem", "Záleží na pravidlách školy"], correct: 1,
+        why: "O dôveryhodnosti rozhoduješ ty podľa 10 kritérií. AI ti môže najviac pomôcť s postupom.",
+      },
       { t: "widget", name: "aiDisclosure" },
       {
         t: "mq", id: "m8-q1", q: "Čo z týchto je v poriadku (ak to pravidlá školy dovoľujú) a vyžaduje kontrolu?",
-        opts: ["AI napíše úvod a vložím ho ako vlastný", "AI mi navrhne kľúčové slová, ktoré otestujem vo vyhľadávači", "AI mi vymyslí DOI k citácii bez zdroja", "AI mi povie, ktorý časopis je dôveryhodný, a rozhodnem podľa nej"], correct: 1,
+        opts: ["AI napíše úvod a vložím ho ako vlastný", "AI mi vymyslí DOI k citácii bez zdroja", "AI mi navrhne kľúčové slová, ktoré otestujem vo vyhľadávači", "AI mi povie, ktorý časopis je dôveryhodný, a rozhodnem podľa nej"], correct: 2,
         why: "Návrh kľúčových slov je presne taký typ pomoci, kde AI pomáha a výsledok sa dá rýchlo overiť. Ostatné možnosti odovzdávajú zodpovednosť (text, zdroje, rozhodnutie o dôveryhodnosti), ktorú musíš mať ty.",
       },
       {
         t: "mq", id: "m8-q2", q: "AI zhrnie článok slovami: „Nástroj zlepšuje učenie zamestnancov vo firmách.“ Abstrakt však hovorí o **vnímaní** 357 zamestnancov jednej spoločnosti. Čo urobíš?",
-        opts: ["Prevezmem zhrnutie od AI, je prehľadnejšie", "Porovnám s abstraktom a upravím tvrdenie: vnímanie zamestnancov jednej firmy, nie dokázaný efekt vo všetkých firmách", "Tvrdenie vynechám, lebo je zložité", "Opýtam sa AI, či je pravdivé"], correct: 1,
+        opts: ["Prevezmem zhrnutie od AI, je prehľadnejšie", "Tvrdenie vynechám, lebo je zložité", "Opýtam sa AI, či je pravdivé", "Porovnám s abstraktom a upravím tvrdenie: vnímanie zamestnancov jednej firmy, nie dokázaný efekt vo všetkých firmách"], correct: 3,
         why: "AI často zovšeobecňuje a vynecháva obmedzenia. Preto každé zhrnutie porovnávaš s originálom a rozsah tvrdenia udržíš presne taký, ako ho uvádzajú autori.",
       },
       {

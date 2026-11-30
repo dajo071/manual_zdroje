@@ -15,6 +15,7 @@
       ai: { mode: "", reason: "", rows: [] },
       selections: [],
       paragraph: "",
+      refStyle: "iso",
     };
   }
   function load() {
@@ -33,21 +34,24 @@
 
   var STEPS = [
     ["Výskumná otázka", "otázka"], ["Kľúčové slová", "pojmy"], ["Vyhľadávací reťazec", "reťazec"], ["Zdroje", "min. 3"], ["Podpora AI", "záznam"],
-    ["Overenie zdrojov", "existencia a dôvera"], ["Záznamy", "o zdrojoch"], ["Výber informácií", "min. 2"], ["Vlastný odsek", "min. 2 zdroje"], ["Zoznam literatúry", "APA 7"],
+    ["Overenie zdrojov", "existencia a dôvera"], ["Záznamy", "o zdrojoch"], ["Výber informácií", "min. 2"], ["Vlastný odsek", "min. 2 zdroje"], ["Zoznam literatúry", "ISO 690 / APA 7"],
   ];
   var FOUND = ["Google Scholar", "Semantic Scholar", "OpenAlex", "Crossref", "Scopus / Web of Science", "Eurostat / ŠÚ SR", "Web inštitúcie (EK, OECD…)", "Undermind", "Odporúčanie AI", "Iné"];
   var EXISTS = [["", "– vyber –"], ["crossref", "Overené v Crossrefe (DOI sedí)"], ["scholar", "Overené v Google Scholar / u vydavateľa"], ["inst", "Overené na webe inštitúcie / datasetu"], ["unver", "Zatiaľ neoverené"], ["no", "Nenašiel som (nepoužiť)"]];
   var REC = [["otazka", "Cieľ / výskumná otázka štúdie"], ["metodika", "Metodika"], ["vzorka", "Vzorka / údaje"], ["zistenia", "Hlavné zistenia"], ["limity", "Obmedzenia podľa autorov"], ["relevantnost", "Relevantnosť pre moju tému"]];
 
   function newSource() {
-    return { id: "s" + Date.now().toString(36) + Math.floor(Math.random() * 100), type: "article", authors: "", org: "", year: "", title: "", journal: "", volume: "", issue: "", pages: "", article: "", publisher: "", site: "", doi: "", url: "", found: "", exists: "", existsHow: "", match: false, cred: {}, rec: {}, use: true, note: "" };
+    return { id: "s" + Date.now().toString(36) + Math.floor(Math.random() * 100), type: "article", authors: "", org: "", year: "", title: "", journal: "", volume: "", issue: "", pages: "", article: "", publisher: "", place: "", site: "", doi: "", url: "", found: "", exists: "", existsHow: "", match: false, cred: {}, rec: {}, use: true, note: "" };
   }
   function toPub(s) {
     var p = { type: s.type, year: s.year, title: s.title, authors: s.org ? [{ org: s.org }] : MZ.apa.parseAuthors(s.authors), doi: s.doi, url: s.url };
     if (s.type === "article") { p.journal = s.journal; p.volume = s.volume; p.issue = s.issue; p.pages = s.pages; p.article = s.article; }
-    if (s.type === "report" || s.type === "dataset") p.publisher = s.publisher;
+    if (s.type === "report" || s.type === "dataset") { p.publisher = s.publisher; p.place = s.place; }
     if (s.type === "web") p.site = s.site;
     return p;
+  }
+  function refHtml(d, s) {
+    return d.refStyle === "apa" ? MZ.apa.reference(toPub(s)) : MZ.iso.reference(toPub(s), U.today());
   }
   function srcLabel(s) {
     var p = toPub(s);
@@ -150,6 +154,7 @@
         clearTimeout(saveT);
         saveT = setTimeout(function () {
           MZ.workshopData.save(d);
+          MZ.emit && MZ.emit("ws");
           savedEl.textContent = "Uložené " + new Date().toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
         }, 250);
       }
@@ -200,16 +205,16 @@
       function srcCard(s, i) {
         var open = d.openSrc === s.id;
         var warn = MZ.apa.check(toPub(s));
-        var ref = srcComplete(s) ? MZ.apa.reference(toPub(s)) : "(doplň autorov, rok a názov)";
+        var ref = srcComplete(s) ? refHtml(d, s) : "(doplň autorov, rok a názov)";
         return '<details class="acc" data-sid="' + s.id + '"' + (open ? " open" : "") + "><summary>" + MZ.ic("chev", "chev") + "<span style=\"flex:1\">" + (i + 1) + ". " + U.esc(srcLabel(s)) + "</span>" + (isVerified(s) ? '<span class="badge ok">overené</span>' : '<span class="badge warn">neoverené</span>') + '</summary><div class="ab">' +
           '<div class="row">' + F("Typ zdroja", sel("sources." + i + ".type", [["article", "Článok v časopise"], ["report", "Správa alebo kniha"], ["dataset", "Dataset / štatistika"], ["web", "Webová stránka"]], s.type)) + F("Kde som ho našiel", sel("sources." + i + ".found", [""].concat(FOUND), s.found)) + "</div>" +
           '<div class="row">' + F("Autori", ta("sources." + i + ".authors", 3, "Priezvisko, Meno (každý na riadok)", s.authors), "Priezvisko, Meno") + F("Alebo inštitúcia ako autor", inp("sources." + i + ".org", s.org, "napr. Eurostat")) + "</div>" +
           '<div class="row">' + F("Rok", inp("sources." + i + ".year", s.year)) + F("Názov (sentence case)", inp("sources." + i + ".title", s.title)) + "</div>" +
           (s.type === "article" ? '<div class="row">' + F("Časopis", inp("sources." + i + ".journal", s.journal)) + F("Ročník", inp("sources." + i + ".volume", s.volume)) + F("Číslo", inp("sources." + i + ".issue", s.issue)) + F("Strany", inp("sources." + i + ".pages", s.pages)) + F("Číslo článku", inp("sources." + i + ".article", s.article)) + "</div>" : "") +
-          (s.type === "report" || s.type === "dataset" ? F("Vydavateľ", inp("sources." + i + ".publisher", s.publisher)) : "") +
+          (s.type === "report" || s.type === "dataset" ? '<div class="row">' + F("Vydavateľ", inp("sources." + i + ".publisher", s.publisher)) + F("Miesto vydania (ISO 690)", inp("sources." + i + ".place", s.place || "")) + "</div>" : "") +
           (s.type === "web" ? F("Názov webu", inp("sources." + i + ".site", s.site)) : "") +
           '<div class="row">' + F("DOI", inp("sources." + i + ".doi", s.doi, "10.xxxx/…")) + F("Odkaz (URL)", inp("sources." + i + ".url", s.url, "https://…")) + "</div>" +
-          '<div class="out apa" style="margin-top:12px"><strong>Citácia (APA 7):</strong> ' + ref + "</div>" +
+          '<div class="out apa" style="margin-top:12px"><strong>Citácia (' + (d.refStyle === "apa" ? "APA 7" : "ISO 690") + "):</strong> " + ref + "</div>" +
           (warn.length && srcComplete(s) ? '<ul class="small mute">' + warn.map(function (w) { return "<li>" + U.esc(w) + "</li>"; }).join("") + "</ul>" : "") +
           '<div class="btn-row">' + (s.doi ? '<a class="btn sm" href="' + U.esc(MZ.apa.doiUrl(s.doi)) + '" target="_blank" rel="noopener noreferrer">' + MZ.ic("ext") + "Otvoriť DOI</a>" : "") + (s.url ? '<a class="btn sm" href="' + U.esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + MZ.ic("ext") + "Otvoriť odkaz</a>" : "") + '<button type="button" class="btn sm danger" data-a="src-rm" data-i="' + i + '">Odstrániť zdroj</button></div>' +
           '<label style="display:flex;gap:8px;margin-top:10px;font-weight:600"><input type="checkbox" data-pc="sources.' + i + '.use"' + (s.use ? " checked" : "") + ' style="width:18px;height:18px"> Zaradiť do zoznamu literatúry</label></div></details>';
@@ -279,8 +284,8 @@
       P[10] = function () {
         var refs = sortedRefs(d), c = cited(d);
         var notCited = refs.filter(function (s) { return !c[s.id]; });
-        return "<h3>10. Zoznam použitej literatúry (APA 7)</h3><p>Zoznam sa vygeneruje zo zdrojov, ktoré máš v odseku alebo zaradené do zoznamu, <strong>abecedne</strong>. Skontroluj ho proti Crossrefu a v textovom editore nastav <em>kurzívu</em> a odsadenie druhého riadku.</p>" +
-          (refs.length ? '<div class="out apa" id="' + uid + 'refs">' + refs.map(function (s) { return "<p style=\"margin:0 0 8px\">" + MZ.apa.reference(toPub(s)) + "</p>"; }).join("") + "</div>" : "<p>Zatiaľ nemáš žiadny úplný zdroj.</p>") +
+        return "<h3>10. Zoznam použitej literatúry</h3><p>Zoznam sa vygeneruje zo zdrojov, ktoré máš v odseku alebo zaradené do zoznamu, <strong>abecedne</strong>. Vyber normu podľa pokynov svojej školy a <strong>zoznam skontroluj</strong> proti Crossrefu a vzoru školy.</p>" + F("Norma citovania", sel("refStyle", [["iso", "ISO 690 (slovenské školy)"], ["apa", "APA 7"]], d.refStyle)) +
+          (refs.length ? '<div class="out apa" id="' + uid + 'refs">' + refs.map(function (s) { return "<p style=\"margin:0 0 8px\">" + refHtml(d, s) + "</p>"; }).join("") + "</div>" : "<p>Zatiaľ nemáš žiadny úplný zdroj.</p>") +
           (notCited.length ? '<div class="callout warn" style="margin-top:12px">' + MZ.ic("alert") + "<div>Zdroje v zozname, ktoré nie sú v odseku: " + U.esc(notCited.map(srcLabel).join("; ")) + ". Do zoznamu patria len zdroje použité v texte.</div></div>" : "") +
           (d.sources.some(function (s) { return !isVerified(s) && srcComplete(s); }) ? '<div class="callout bad" style="margin-top:12px">' + MZ.ic("alert") + "<div>Niektoré zdroje nemajú potvrdenú existenciu (krok 6). Nepoužívaj ich, kým ich neoveríš.</div></div>" : "") +
           '<div class="btn-row"><button type="button" class="btn primary sm" data-a="copy-refs">' + MZ.ic("copy") + 'Kopírovať zoznam</button><button type="button" class="btn accent sm" data-a="summary">' + MZ.ic("doc") + "Zobraziť rešeršný prehľad</button></div>";
@@ -308,12 +313,12 @@
           "<h3>3. Vyhľadávací reťazec</h3><p><code>" + U.esc(d.search.string || "(nevyplnené)") + "</code></p><p class=\"small\">Databáza: " + U.esc(d.search.db || "–") + " · dátum: " + U.esc(d.search.date || "–") + " · výsledkov: " + U.esc(d.search.results || "–") + "</p>" + (d.search.note ? "<p>" + bl(d.search.note) + "</p>" : "") +
           "<h3>4 – 6. Zdroje a ich overenie</h3>" +
           '<div class="tbl-wrap"><table><thead><tr><th>#</th><th>Zdroj</th><th>Nájdené cez</th><th>Existencia</th><th>Dôveryhodnosť</th></tr></thead><tbody>' +
-          d.sources.filter(srcComplete).map(function (s, i) { var r = MZ.credit.score(s.cred); var ex = EXISTS.filter(function (e) { return e[0] === s.exists; })[0]; return "<tr><td>" + (i + 1) + "</td><td>" + MZ.apa.reference(toPub(s)) + "</td><td>" + U.esc(s.found || "–") + "</td><td>" + U.esc((ex && ex[0] ? ex[1] : "neoverené") + (s.match ? "; údaje sedia" : "")) + "</td><td>" + U.esc(r.title) + (r.answered ? " (" + Math.round(r.score * 100) + " %)" : "") + "</td></tr>"; }).join("") + "</tbody></table></div>" +
+          d.sources.filter(srcComplete).map(function (s, i) { var r = MZ.credit.score(s.cred); var ex = EXISTS.filter(function (e) { return e[0] === s.exists; })[0]; return "<tr><td>" + (i + 1) + "</td><td>" + refHtml(d, s) + "</td><td>" + U.esc(s.found || "–") + "</td><td>" + U.esc((ex && ex[0] ? ex[1] : "neoverené") + (s.match ? "; údaje sedia" : "")) + "</td><td>" + U.esc(r.title) + (r.answered ? " (" + Math.round(r.score * 100) + " %)" : "") + "</td></tr>"; }).join("") + "</tbody></table></div>" +
           "<h3>5. Použitie AI</h3>" + (d.ai.mode === "no" ? "<p>AI som nepoužil(a). " + bl(d.ai.reason) + "</p>" : d.ai.mode === "yes" ? "<ul>" + d.ai.rows.map(function (r) { return "<li><strong>" + U.esc(r.tool || "(nástroj)") + "</strong>" + (r.date ? ", " + U.esc(r.date) : "") + " – " + U.esc(r.purpose || "") + (r.checked ? ". Čo som overil: " + U.esc(r.checked) : "") + "</li>"; }).join("") + "</ul>" : "<p>(nevyplnené)</p>") +
           "<h3>7. Záznamy o zdrojoch</h3>" + d.sources.filter(srcComplete).map(function (s) { return "<h4>" + U.esc(srcLabel(s)) + "</h4><ul>" + REC.map(function (r) { return s.rec[r[0]] ? "<li><strong>" + r[1] + ":</strong> " + U.esc(s.rec[r[0]]) + "</li>" : ""; }).join("") + "</ul>"; }).join("") +
           "<h3>8. Vybrané informácie</h3><ol>" + d.selections.filter(function (x) { return x.text.trim(); }).map(function (x) { var s = d.sources.filter(function (y) { return y.id === x.src; })[0]; return "<li>" + U.esc(x.text) + " <em>(" + U.esc(s ? srcLabel(s) : "zdroj neurčený") + (x.page ? ", " + U.esc(x.page) : "") + ")</em></li>"; }).join("") + "</ol>" +
           "<h3>9. Vlastný odsek</h3><p>" + bl(d.paragraph) + "</p>" +
-          '<h3>10. Zoznam literatúry</h3><div class="refs">' + refs.map(function (s) { return "<p>" + MZ.apa.reference(toPub(s)) + "</p>"; }).join("") + "</div></div>";
+          '<h3>10. Zoznam literatúry</h3><div class="refs">' + refs.map(function (s) { return "<p>" + refHtml(d, s) + "</p>"; }).join("") + "</div></div>";
         return h;
       }
       var overlay = null;
@@ -339,7 +344,7 @@
           persist();
           if (t.getAttribute("data-p") === "paragraph") { var pi = panel.querySelector(".para-info"); if (pi) pi.innerHTML = paraInfo(cited(d), unmatchedCites(d), (d.paragraph.match(/[\p{L}\p{N}]+/gu) || []).length); }
           if (/^sources\.\d+\.(authors|org|year|title|journal|volume|issue|pages|article|publisher|site|doi|url)$/.test(t.getAttribute("data-p"))) {
-            var det = t.closest("details"); if (det) { d.openSrc = det.getAttribute("data-sid"); var i = +t.getAttribute("data-p").split(".")[1]; var s = d.sources[i]; det.querySelector("summary > span").textContent = (i + 1) + ". " + srcLabel(s); var out = det.querySelector(".out"); if (out) out.innerHTML = "<strong>Citácia (APA 7):</strong> " + (srcComplete(s) ? MZ.apa.reference(toPub(s)) : "(doplň autorov, rok a názov)"); }
+            var det = t.closest("details"); if (det) { d.openSrc = det.getAttribute("data-sid"); var i = +t.getAttribute("data-p").split(".")[1]; var s = d.sources[i]; det.querySelector("summary > span").textContent = (i + 1) + ". " + srcLabel(s); var out = det.querySelector(".out"); if (out) out.innerHTML = "<strong>Citácia (" + (d.refStyle === "apa" ? "APA 7" : "ISO 690") + "):</strong> " + (srcComplete(s) ? refHtml(d, s) : "(doplň autorov, rok a názov)"); }
           }
           updateSteps();
         } 
@@ -351,7 +356,7 @@
         if (t.matches("[data-p]") && t.tagName === "SELECT") {
           setPath(t.getAttribute("data-p"), t.value); persist();
           var p = t.getAttribute("data-p");
-          if (/^(ai\.mode|sources\.\d+\.(type|exists))$/.test(p)) { var det = t.closest("details"); if (det) d.openSrc = det.getAttribute("data-sid"); renderPanel(); } else updateSteps();
+          if (/^(ai\.mode|refStyle|sources\.\d+\.(type|exists))$/.test(p)) { var det = t.closest("details"); if (det) d.openSrc = det.getAttribute("data-sid"); renderPanel(); } else updateSteps();
         } else if (t.type === "file") {
           var f = t.files[0]; if (!f) return;
           var rd = new FileReader();

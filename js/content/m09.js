@@ -2,9 +2,9 @@
 (function () {
   var MZ = (window.MZ = window.MZ || {});
   MZ.modules.push({
-    id: 9, short: "Záverečný workshop", icon: "target", min: 180,
+    id: 9, short: "Záverečný workshop", icon: "target", min: 180, badge: { t: "Dobrovoľné", s: "Dobrovoľné", k: "opt" },
     title: "Záverečný praktický workshop",
-    lead: "Prejdeš celým procesom od otázky po zoznam literatúry na jednej téme. Výsledkom je tvoj vlastný rešeršný prehľad, ktorý si uložíš, vytlačíš alebo exportuješ.",
+    lead: "Dobrovoľná časť kurzu: prejdeš celým procesom od otázky po zoznam literatúry na jednej téme. Výsledkom je tvoj vlastný rešeršný prehľad, ktorý si uložíš, vytlačíš alebo exportuješ.",
     learn: [
       "zvládneš celý postup: **otázka → kľúčové slová → reťazec → zdroje → AI podpora → overenie → záznamy → výber informácií → odsek → literatúra**,",
       "nájdeš a vyhodnotíš **aspoň 3 relevantné zdroje**,",
@@ -12,6 +12,7 @@
       "vytvoríš **rešeršný prehľad**, ktorý môžeš odovzdať.",
     ],
     explain: [
+      { t: "callout", kind: "tip", title: "Workshop je dobrovoľný", x: "Môžeš ho preskočiť a prejsť rovno na záverečný test. Odporúčame ho tým, ktorí si chcú celý postup vyskúšať na vlastnej téme: je to najlepšia príprava na samostatný projekt." },
       { t: "callout", kind: "info", title: "Zadanie workshopu", x: "„**Ako môže umelá inteligencia zlepšiť vzdelávanie a rozvoj zamestnancov?**“ Môžeš ju v kroku 1 spresniť na užšiu otázku (napr. konkrétne odvetvie, typ školenia, rizika)." },
       { t: "fig", name: "process", cap: "Desať krokov workshopu. V pracovnej ploche nižšie ich nájdeš v rovnakom poradí." },
       {

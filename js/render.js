@@ -312,15 +312,15 @@
     );
   };
 
-  B.prompt = function (b) {
+  B.prompt = function (b, ctx) {
     var p = (MZ.prompts || []).filter(function (x) { return x.id === b.ref; })[0];
     if (!p) return "<p>[prompt " + U.esc(b.ref) + " chýba]</p>";
     var n = (MZ.prompts || []).indexOf(p) + 1;
     return (
-      '<div class="prompt" id="prompt-' + p.id + '"><div class="ph"><span class="pn">' + n + "</span><h4>" + U.inl(p.title) + "</h4></div><div class=\"pb\">" +
+      '<div class="prompt" id="prompt-' + p.id + '"><div class="ph"><span class="pn">' + (ctx && ctx.nonum ? ic("ai") : n) + "</span><h4>" + U.inl(p.title) + "</h4></div><div class=\"pb\">" +
       "<dl><dt>Kedy ho použiť</dt><dd>" + U.inl(p.when) + "</dd><dt>Čo doplniť</dt><dd>" + U.inl(p.fill) + "</dd><dt>Ako vyhodnotiť odpoveď</dt><dd>" + U.inl(p.evaluate) + "</dd></dl>" +
       '<div class="copybox in-prompt"><div class="ch">' + ic("ai") + "<span>Prompt na skopírovanie</span><span class=\"sp\"></span>" +
-      '<button class="btn sm on-dark" type="button" data-act="copy">' + ic("copy") + "Kopírovať</button></div><pre>" + U.esc(p.text) + "</pre></div></div></div>"
+      '<button class="btn sm on-dark" type="button" data-act="copy">' + ic("copy") + "Kopírovať</button></div><pre data-ptpl=\"" + p.id + "\">" + (MZ.promptHtml ? MZ.promptHtml(p) : U.esc(p.text)) + "</pre></div></div></div>"
     );
   };
 
@@ -374,27 +374,6 @@
     return '<div class="widget" data-widget="' + b.name + '"><div class="wh">' + ic(w.icon || "search") + "<span>" + U.esc(title) + '</span><span class="sp"></span></div><div class="wb" data-wb></div></div>';
   };
 
-  /* karty nástrojov / databáz */
-  B.tools = function (b) {
-    var all = MZ.tools || [];
-    var list = b.ids.map(function (id) { return all.filter(function (t) { return t.id === id; })[0]; }).filter(Boolean);
-    return list.map(toolCard).join("");
-  };
-  function toolCard(t) {
-    var chips = (t.access || []).map(function (a) { return '<span class="chip ' + a.k + '">' + U.esc(a.t) + "</span>"; }).join(" ");
-    var dl = (t.rows || []).map(function (r) {
-      var v = r[1];
-      var h = Array.isArray(v) ? "<ul>" + v.map(function (i) { return "<li>" + U.inl(i) + "</li>"; }).join("") + "</ul>" : U.inl(v);
-      if (r[2] === "ol") h = "<ol>" + v.map(function (i) { return "<li>" + U.inl(i) + "</li>"; }).join("") + "</ol>";
-      return "<dt>" + U.esc(r[0]) + "</dt><dd>" + h + "</dd>";
-    }).join("");
-    var links = '<a class="btn primary sm" href="' + t.url + '" target="_blank" rel="noopener noreferrer">' + ic("ext") + "Oficiálna stránka: " + U.esc(t.host || t.url) + "</a>" +
-      (t.extra || []).map(function (l) { return ' <a class="btn sm" href="' + l.u + '" target="_blank" rel="noopener noreferrer">' + ic("ext") + U.esc(l.t) + "</a>"; }).join("");
-    return '<details class="tool" id="tool-' + t.id + '"><summary><span class="ti" aria-hidden="true">' + U.esc(t.abbr || t.name.slice(0, 2)) + '</span><span><h3>' + U.esc(t.name) +
-      '</h3><span class="sub">' + U.inl(t.sub || "") + '</span><span class="meta" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' + chips + "</span></span>" + ic("chev", "chev") + '</summary><div class="tb"><dl>' + dl + "</dl><div class=\"btn-row\" style=\"margin-top:0\">" + links + "</div>" +
-      '<div class="verif">' + ic("clock") + " " + U.inl(t.verified || "") + "</div></div></details>";
-  }
-
   /* ---------- stránka modulu ---------- */
   var SECTIONS = [
     ["learn", "Čo sa naučíš?"],
@@ -413,36 +392,10 @@
     });
   }
 
-  MZ.render = {
-    modulePage: function (m, ctx) {
-      ctx = ctx || {};
-      numberTasks(m.tryit);
-      var h = '<article class="page module" data-mod="' + m.id + '">';
-      h += '<header class="mod-head"><div class="kicker"><span>Modul ' + m.id + "</span>" + (m.min ? '<span class="time">' + ic("clock") + " asi " + m.min + " min</span>" : "") + "</div><h1>" + U.inl(m.title) + '</h1><p class="lead">' + U.inl(m.lead) + "</p>";
-      if (!ctx.print) h += '<div class="toc" aria-label="Rýchla navigácia po sekciách">' + SECTIONS.map(function (s, i) { return '<a href="#/modul/' + m.id + '" data-scroll="m' + m.id + "-s" + (i + 1) + '">' + (i + 1) + ". " + s[1] + "</a>"; }).join("") + "</div>";
-      h += "</header>";
-      SECTIONS.forEach(function (s, i) {
-        var key = s[0];
-        var body = "";
-        if (key === "learn") body = '<ul class="learn-list">' + m.learn.map(function (x) { return "<li>" + ic("check") + "<span>" + U.inl(x) + "</span></li>"; }).join("") + "</ul>";
-        else if (key === "remember") body = '<div class="remember"><ul>' + m.remember.map(function (x) { return "<li>" + ic("flag") + "<span>" + U.inl(x) + "</span></li>"; }).join("") + "</ul></div>";
-        else body = many(m[key], ctx);
-        var extra = "";
-        if (key === "tryit" && !ctx.print) extra = '<div class="btn-row"><button type="button" class="btn sm" data-act="print-ws">' + ic("print") + "Vytlačiť pracovný list</button></div>";
-        h += '<section class="sec sec-' + key + '" id="m' + m.id + "-s" + (i + 1) + '"><h2><span class="sn">' + (i + 1) + "</span>" + s[1] + '</h2><div class="body">' + body + extra + "</div></section>";
-      });
-      if (!ctx.print) {
-        var idx = MZ.modules.indexOf(m);
-        var prev = MZ.modules[idx - 1], next = MZ.modules[idx + 1];
-        h += '<div class="finish"><span class="fs" id="finish-status"></span><button class="btn accent" type="button" data-act="mod-done">' + ic("check") + "Označiť modul ako dokončený</button></div>";
-        h += '<nav class="pager" aria-label="Predchádzajúci a nasledujúci modul">' +
-          (prev ? '<a class="prev" href="#/modul/' + prev.id + '"><div class="pl">← Predchádzajúci modul</div><div class="pt">' + prev.id + ". " + U.inl(prev.short || prev.title) + "</div></a>" : '<a class="prev" href="#/"><div class="pl">← Úvod</div><div class="pt">Späť na začiatok</div></a>') +
-          (next ? '<a class="next" href="#/modul/' + next.id + '"><div class="pl">Nasledujúci modul →</div><div class="pt">' + next.id + ". " + U.inl(next.short || next.title) + "</div></a>" : '<a class="next" href="#/zdroje"><div class="pl">Ďalej →</div><div class="pt">Použité metodické a informačné zdroje</div></a>') + "</nav>";
-      }
-      return h + "</article>";
-    },
-    toolCard: toolCard,
-  };
+  MZ.render = {};
+  MZ.icons = ICONS;
+  MZ._B = B;
+  MZ.many = many;
 
   /* ---------- hydratácia interakcií ---------- */
   MZ.hydrate = function (root) {
@@ -481,6 +434,7 @@
         else if (i === pick) o.classList.add("wrong");
       });
       box.querySelector(".fb-wrap").innerHTML = mqFeedback(q, pick);
+      if (MZ.onMQ) MZ.onMQ(box);
       MZ.emit && MZ.emit("mq", id);
       return;
     }
@@ -534,20 +488,17 @@
     }
     return null;
   };
-  function scan(arr, id) {
-    for (var i = 0; i < arr.length; i++) {
-      var b = arr[i];
-      if (!b || typeof b !== "object") continue;
-      if (b.t === "mq" && b.id === id) return b;
-      var sub = b.blocks || (b.cols && b.cols.reduce(function (a, c) { return a.concat(c.blocks || []); }, []));
-      if (sub) {
-        var r = scan(sub, id);
-        if (r) return r;
-      }
-      if (b.selfcheck) {
-        var r2 = scan(b.selfcheck, id);
-        if (r2) return r2;
-      }
+  function scan(node, id) {
+    if (Array.isArray(node)) {
+      for (var i = 0; i < node.length; i++) { var r = scan(node[i], id); if (r) return r; }
+      return null;
+    }
+    if (!node || typeof node !== "object") return null;
+    if (node.t === "mq" && node.id === id) return node;
+    var keys = Object.keys(node);
+    for (var k = 0; k < keys.length; k++) {
+      var v = node[keys[k]];
+      if (v && typeof v === "object") { var f = scan(v, id); if (f) return f; }
     }
     return null;
   }

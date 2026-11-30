@@ -23,7 +23,7 @@
       { t: "h3", x: "Krok 2: synonymá a odborné výrazy" },
       { t: "p", x: "Autori nepíšu tie isté slová. Jeden napíše *employee training*, iný *workplace learning* alebo *skills development*. Preto ku každému pojmu pridaj **synonymá** a **odborné výrazy**. Zisťuješ ich z článkov, ktoré už máš, z abstraktov a z odporúčaní AI (a potom ich otestuješ)." },
       {
-        t: "table", rowHead: true, head: ["Slovensky", "Anglické odborné výrazy (ilustračné)", "Poznámka"], cap: "Pojmy a ich anglické ekvivalenty",
+        t: "table", as: "cards", rowHead: true, head: ["Slovensky", "Anglické odborné výrazy (ilustračné)", "Poznámka"], cap: "Pojmy a ich anglické ekvivalenty",
         rows: [
           ["umelá inteligencia", "`artificial intelligence`, `AI`, `generative AI`, `large language models`", "„generative AI“ je užší pojem než „AI“"],
           ["vzdelávanie zamestnancov", "`employee training`, `workplace learning`, `corporate training`", "v odbore sa používajú rôzne označenia"],
@@ -35,18 +35,18 @@
 
       { t: "h3", x: "Prečo je angličtina pri odborných publikáciách dôležitá" },
       {
-        t: "ul", tag: "vysvetlenie", items: [
-          "**Väčšina medzinárodných odborných článkov je v angličtine**, preto sa odborné databázy (Scopus, Web of Science, Semantic Scholar…) a ich vyhľadávače opierajú o anglické termíny.",
-          "Odborná terminológia je jednotná: *workplace learning* nájdeš takmer vždy v takom tvare, kým slovenský ekvivalent môže byť rôzny.",
-          "Slovenské výrazy ti vrátia len malú časť literatúry. Výnimkou sú **slovenské témy** (legislatíva, ŠÚ SR, slovenské školstvo), kde zdroje často existujú len po slovensky.",
-          "Nemusíš byť expert na angličtinu: stačí poznať kľúčové pojmy, čítať abstrakt a použiť slovník alebo preklad. Dôležité však je, že **zapíšeš pôvodné znenie pojmu**, nie len preklad.",
+        t: "tiles", tag: "vysvetlenie", cols: 2, items: [
+          { ic: "globe", t: "Väčšina literatúry je anglicky", x: "Väčšina medzinárodných odborných článkov je v angličtine, preto sa odborné databázy (Scopus, Web of Science, Semantic Scholar…) opierajú o anglické termíny." },
+          { ic: "hash", t: "Jednotná terminológia", x: "*workplace learning* nájdeš takmer vždy v takom tvare, kým slovenský ekvivalent môže byť rôzny." },
+          { ic: "search", t: "Slovenčina vráti málo", x: "Slovenské výrazy ti vrátia len malú časť literatúry. Výnimkou sú slovenské témy (legislatíva, ŠÚ SR, slovenské školstvo)." },
+          { ic: "edit", t: "Nemusíš byť expert", x: "Stačí poznať kľúčové pojmy, čítať abstrakt a použiť slovník alebo preklad. Zapíš si pôvodné znenie pojmu, nie len preklad." },
         ],
       },
 
       { t: "h3", x: "Operátory: AND, OR, NOT" },
       { t: "fig", name: "venn", cap: "A a B sú dva pojmy. Tmavšia (oranžová) plocha ukazuje, čo vyhľadávač zobrazí." },
       {
-        t: "table", rowHead: true, head: ["Operátor", "Čo robí", "Príklad", "Efekt"], cap: "Logické operátory",
+        t: "table", as: "cards", rowHead: true, head: ["Operátor", "Čo robí", "Príklad", "Efekt"], cap: "Logické operátory",
         rows: [
           ["`AND`", "výsledok musí obsahovať **obidva** pojmy", "`\"employee training\" AND \"artificial intelligence\"`", "výsledkov **ubudne**"],
           ["`OR`", "výsledok obsahuje **aspoň jeden** pojem (synonymá)", "`\"workplace learning\" OR \"employee training\"`", "výsledkov **pribudne**"],
@@ -58,22 +58,22 @@
       },
       { t: "callout", kind: "warn", title: "Operátory sa líšia podľa databázy", x: "V Scopus sa vylúčenie píše **`AND NOT`**, v OpenAlex sa operátory musia písať **VEĽKÝMI písmenami** a Google Scholar zátvorky oficiálne nedokumentuje. Vždy si pozri nápovedu konkrétnej databázy. Nižšie vidíš ten istý dotaz v rôznych systémoch." },
       { t: "copy", title: "Všeobecný zápis (logika dotazu)", text: CHAIN },
+      { t: "p", x: "Rovnaký dotaz sa v každej databáze zapisuje trochu inak. Vyber databázu:" },
       {
-        t: "table", rowHead: true, head: ["Databáza", "Zápis", "Stav overenia"], cap: "Zápis rovnakého dotazu v rôznych databázach",
-        rows: [
-          ["Scopus", "`TITLE-ABS-KEY(` všeobecný zápis `)`", "polia a `AND NOT` podľa dokumentácie Elsevier"],
-          ["Web of Science", "`TS=(` všeobecný zápis `)`", "**neoverené**: skontroluj v nápovede databázy"],
-          ["OpenAlex", "všeobecný zápis (operátory VEĽKÝMI písmenami)", "podľa oficiálnej dokumentácie"],
-          ["Google Scholar", "rozdeľ na jednoduchšie dotazy, napr. `\"generative AI\" \"workplace learning\"`", "zátvorky oficiálne nedokumentované; ostatné podľa knižničných príručiek"],
+        t: "tabs", tabs: [
+          { t: "Scopus", blocks: [{ t: "copy", title: "Scopus", text: "TITLE-ABS-KEY(" + CHAIN + ")" }, { t: "p", x: "Pole `TITLE-ABS-KEY` hľadá v názve, abstrakte a kľúčových slovách. Vylúčenie sa píše `AND NOT`.", tag: "fakt" }] },
+          { t: "Web of Science", blocks: [{ t: "copy", title: "Web of Science", text: "TS=(" + CHAIN + ")" }, { t: "p", x: "Pole `TS=` je téma. **Neoverené:** skontroluj syntax v nápovede databázy.", tag: "metodika" }] },
+          { t: "OpenAlex", blocks: [{ t: "copy", title: "OpenAlex", text: CHAIN }, { t: "p", x: "Operátory `AND`, `OR`, `NOT` sa píšu **veľkými písmenami**, frázy v úvodzovkách, zátvorky riadia poradie.", tag: "fakt" }] },
+          { t: "Google Scholar", blocks: [{ t: "copy", title: "Google Scholar (jednoduchšie dotazy)", text: '"generative AI" "workplace learning"\n"artificial intelligence" "employee training"' }, { t: "p", x: "Zátvorky Google Scholar oficiálne nedokumentuje, preto dotaz rozdeľ na jednoduchšie riadky (medzera = AND) a spúšťaj ich postupne.", tag: "metodika" }] },
         ],
       },
-      { t: "p", x: "Skutočný zápis pre konkrétnu databázu ti vygeneruje nástroj v časti „Vyskúšaj si to“. Vždy ho však porovnaj s nápovedou databázy.", tag: "metodika" },
+      { t: "p", x: "Skutočný zápis pre tvoje pojmy ti vygeneruje nástroj v časti „Vyskúšaj si to“. Vždy ho však porovnaj s nápovedou databázy.", tag: "metodika" },
 
       { t: "h3", x: "Rozširovanie a zužovanie výsledkov" },
       {
-        t: "compare", cols: [
-          { kind: "neutral", t: "Mám priveľa výsledkov (sú nepresné)", items: ["pridaj ďalší pojem cez `AND`", "použi úvodzovky pri frázach", "hľadaj iba v názve a abstrakte", "zúž rok, typ dokumentu (článok), jazyk", "použi presnejší odborný výraz"] },
-          { kind: "neutral", t: "Mám primálo výsledkov alebo žiadne", items: ["pridaj synonymá cez `OR`", "odober najmenej dôležitý pojem", "skús skrátenie (`employ*`) alebo druhý tvar slova", "odstráň obmedzenie na rok alebo typ", "skontroluj preklepy a rovné úvodzovky"] },
+        t: "choice", q: "Aký problém máš?", options: [
+          { t: "Mám priveľa výsledkov (sú nepresné)", items: ["pridaj ďalší pojem cez `AND`", "použi úvodzovky pri frázach", "hľadaj iba v názve a abstrakte", "zúž rok, typ dokumentu (článok), jazyk", "použi presnejší odborný výraz"] },
+          { t: "Mám primálo výsledkov alebo žiadne", items: ["pridaj synonymá cez `OR`", "odober najmenej dôležitý pojem", "skús skrátenie (`employ*`) alebo druhý tvar slova", "odstráň obmedzenie na rok alebo typ", "skontroluj preklepy a rovné úvodzovky"] },
         ],
       },
     ],
@@ -82,7 +82,7 @@
         t: "example", title: "Praktický príklad: od „umelá inteligencia vo vzdelávaní“ po kvalitný reťazec", blocks: [
           { t: "p", x: "Téma: **Využitie umelej inteligencie vo vzdelávaní a rozvoji zamestnancov.** Pozri, ako sa dotaz vylepšuje." },
           {
-            t: "steps", items: [
+            t: "reveal", label: "Ukáž ďalší krok", items: [
               { h: "1. Prvý pokus (slovensky, bez štruktúry)", x: "`umelá inteligencia vo vzdelávaní`. Je to široké (školy, univerzity, firmy), málo odborné a v slovenčine vyhľadá len malú časť literatúry." },
               { h: "2. Preklad do angličtiny", x: "`artificial intelligence education`. Lepšie, ale slovo *education* vráti hlavne školské prostredie, nie zamestnancov." },
               { h: "3. Presné frázy a AND", x: "`\"artificial intelligence\" AND \"employee training\"`. Presnejšie, ale pridávaš len **jedno** označenie: ostatné články o „workplace learning“ ti uniknú." },
@@ -107,12 +107,12 @@
       { t: "widget", name: "searchBuilder" },
       {
         t: "mq", id: "m3-q1", q: "Dostal si 80 000 výsledkov. Ktorý krok pomôže výsledky **zúžiť**?",
-        opts: ["Pridať ďalšie synonymá cez `OR`", "Pridať ďalší dôležitý pojem cez `AND` a použiť úvodzovky pri frázach", "Zmazať všetky úvodzovky", "Hľadať iba po slovensky"], correct: 1,
+        opts: ["Pridať ďalší dôležitý pojem cez `AND` a použiť úvodzovky pri frázach", "Pridať ďalšie synonymá cez `OR`", "Zmazať všetky úvodzovky", "Hľadať iba po slovensky"], correct: 0,
         why: "`AND` vyžaduje prítomnosť obidvoch pojmov, a teda počet výsledkov klesne. Presné frázy v úvodzovkách vylúčia texty, v ktorých sa slová nachádzajú oddelene. `OR` výsledky naopak rozširuje.",
       },
       {
         t: "mq", id: "m3-q2", q: "Čo urobí zápis `(\"workplace learning\" OR \"employee training\") AND \"generative AI\"`?",
-        opts: ["Nájde články, ktoré obsahujú „generative AI“ a aspoň jednu z dvoch fráz o vzdelávaní zamestnancov", "Nájde články, ktoré nemajú „generative AI“", "Nájde len články so všetkými tromi frázami naraz", "Nič, zápis je chybný"], correct: 0,
+        opts: ["Nájde články, ktoré nemajú „generative AI“", "Nájde len články so všetkými tromi frázami naraz", "Nájde články, ktoré obsahujú „generative AI“ a aspoň jednu z dvoch fráz o vzdelávaní zamestnancov", "Nič, zápis je chybný"], correct: 2,
         why: "Zátvorka s `OR` hovorí „aspoň jedno z týchto“, `AND` potom vyžaduje aj „generative AI“. Nie je potrebné, aby boli prítomné obidve frázy v zátvorke.",
       },
       {

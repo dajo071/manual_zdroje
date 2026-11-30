@@ -142,6 +142,13 @@
       { t: "Claude", u: "https://claude.ai/", use: "oficiálna stránka" },
       { t: "Perplexity", u: "https://www.perplexity.ai/", use: "oficiálna stránka" },
     ] },
+    { g: "Citovanie: ISO 690 a nástroje", items: [
+      { t: "ISO 690:2021: Information and documentation, Guidelines for bibliographic references and citations to information resources (ISO)", u: "https://www.iso.org/standard/72642.html", use: "oficiálna stránka medzinárodnej normy ISO 690 (plné znenie normy je platené)" },
+      { t: "UPJŠ: Návod na tvorbu bibliografických odkazov a ich citovanie podľa STN ISO 690:2022 (PDF)", u: "https://www.upjs.sk/app/uploads/sites/16/2024/03/CITOVANIE-PODLA-NORMY-ISO-690_odporucanie.pdf", use: "tvar záznamov v systéme mena a dátumu (článok v online časopise, kniha, správa)" },
+      { t: "UKF: Implementácia STN ISO 690:2022 (PDF)", u: "https://www.uk.ukf.sk/data/dokumenty/2026_citacna_norma_690_2022%20_%20AI_uprava.pdf", use: "tri systémy citovania, citovanie v texte a bibliografický záznam" },
+      { t: "Zotero", u: "https://www.zotero.org/", use: "správa zdrojov a generovanie citácií" },
+      { t: "MyBib", u: "https://www.mybib.com/", use: "online generátor citácií" },
+    ] },
     { g: "Metodika a citovanie", items: [
       { t: "APA Style: Citing generative AI in APA Style (blog, 2025)", u: "https://apastyle.apa.org/blog/cite-generative-ai-references", use: "vzor citovania AI rozhovoru (stránku som nevedel automaticky prečítať; vzor podľa výňatku z vyhľadávača)" },
       { t: "APA Style: How to cite ChatGPT", u: "https://apastyle.apa.org/blog/how-to-cite-chatgpt", use: "staršie pravidlo pre citovanie AI nástroja (2023)" },
@@ -158,5 +165,7 @@
     "**Aktuálna dostupnosť webového rozhrania OpenAlex** bez API kľúča a podmienky Semantic Scholar API (len sekundárne informácie).",
     "Stav migrácie **DATAcube → STATdata** (podľa informácií na webe ŠÚ SR; web blokuje automatizované čítanie).",
     "**Ďalšie AI nástroje** (Elicit, Consensus, ResearchRabbit, NotebookLM): zámerne nehodnotené, nepodarilo sa overiť z oficiálnych zdrojov.",
+    "**Plné znenie normy ISO 690 / STN ISO 690:2022** (je platené): tvar záznamov vychádza z metodík škôl (UPJŠ, UKF) a líši sa v detailoch. Zápis čísla článku (ak časopis nemá strany) nebol z metodík potvrdený.",
+    "**Štýl ISO 690 v nástrojoch Zotero a MyBib**: či ho ponúkajú a v akom variante, sa z oficiálnych stránok nepodarilo overiť. Ceny, úložisko a podmienky oboch nástrojov sú tiež neoverené.",
   ];
 })();

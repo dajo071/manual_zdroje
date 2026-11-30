@@ -95,7 +95,7 @@
     {
       id: "oecd2023", type: "report", year: 2023,
       authors: [{ org: "OECD" }],
-      title: "Education at a glance 2023: OECD indicators", publisher: "OECD Publishing",
+      title: "Education at a glance 2023: OECD indicators", publisher: "OECD Publishing", place: "Paris",
       doi: "10.1787/e13bef63-en", kind: "Odborná správa inštitúcie (medzinárodné porovnanie)", verified: V + " (názov a vydavateľ podľa záznamu Crossref)",
     },
     {

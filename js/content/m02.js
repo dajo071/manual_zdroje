@@ -15,7 +15,7 @@
       { t: "p", x: "Pri práci s odbornými zdrojmi používaš **viac nástrojov naraz**. Jeden hľadá články, iný overuje DOI, ďalší ponúka oficiálne čísla. Žiadny nie je dokonalý. Ukážeme si ich spolu s tým, čo vieš zistiť, čo nie a čo to stojí." },
       { t: "h3", x: "Tri veci, ktoré sa často zamieňajú" },
       {
-        t: "table", rowHead: true, head: ["Pojem", "Čo to znamená", "Príklad"], cap: "Rozdiel medzi bezplatným vyhľadávaním, otvoreným prístupom a platným prístupom",
+        t: "table", as: "cards", rowHead: true, head: ["Pojem", "Čo to znamená", "Príklad"], cap: "Rozdiel medzi bezplatným vyhľadávaním, otvoreným prístupom a platným prístupom",
         rows: [
           ["Bezplatné vyhľadávanie", "Zadarmo zistíš, že publikácia existuje, a vidíš jej názov, často aj abstrakt. **Plný text nemusí byť zdarma.**", "Google Scholar, Semantic Scholar, Crossref"],
           ["Otvorený prístup (Open Access)", "Plný text je legálne zdarma pre všetkých, často s licenciou typu Creative Commons.", "Walters & Wilder (2023) a Zawacki-Richter et al. (2019) sú v otvorenom prístupe"],
@@ -27,7 +27,7 @@
       { t: "h3", x: "Ktorý nástroj použiť na čo?" },
       { t: "p", x: "Nižšie je rýchly prehľad. Interaktívny výber „Čo hľadám?“ nájdeš v časti Vyskúšaj si to." },
       {
-        t: "table", rowHead: true, head: ["Nástroj", "Čo v ňom nájdeš", "Vyhľadávanie", "Plný text", "Hodí sa na"], cap: "Prehľad nástrojov",
+        t: "table", fold: "Prehľadová tabuľka všetkých nástrojov", rowHead: true, head: ["Nástroj", "Čo v ňom nájdeš", "Vyhľadávanie", "Plný text", "Hodí sa na"], cap: "Prehľad nástrojov",
         rows: [
           ["Google Scholar", "články, knihy, práce, preprinty", "zdarma", "niekedy otvorený", "prvé zmapovanie, overenie názvu"],
           ["Web of Science", "citačná databáza výberu časopisov", "platené (cez inštitúciu)", "cez knižnicu / vydavateľa", "kvalitná literatúra, citačné väzby"],
@@ -41,19 +41,25 @@
         ],
       },
       { t: "callout", kind: "info", title: "Stav overenia", x: "Informácie o nástrojoch nižšie som overoval 27. 11. 2026 z oficiálnych stránok alebo oficiálnej dokumentácie. U každého nástroja vidíš, **čo bolo overené a čo nie**. Ceny, limity a funkcie sa menia, preto sa na oficiálnu stránku vždy pozri aj sám." },
-      { t: "h3", x: "Odborné databázy a vyhľadávače" },
-      { t: "tools", ids: ["scholar", "wos", "scopus", "s2", "openalex", "crossref"] },
-      { t: "h3", x: "Oficiálne štatistiky a dokumenty inštitúcií" },
-      { t: "tools", ids: ["eurostat", "susr", "inst"] },
-      { t: "h3", x: "Ďalšie pomocné zdroje" },
-      { t: "tools", ids: ["ukzu", "doaj"] },
+      { t: "h3", x: "Nástroje podľa toho, čo hľadáš" },
+      { t: "p", x: "Klikni na kartičku: zobrazí sa, na čo nástroj slúži, jeho obmedzenia, ako začať, cena a odkaz na oficiálnu stránku." },
+      {
+        t: "toolgrid", groups: [
+          { t: "Hľadanie odborných článkov (zdarma)", x: "Na prvé zmapovanie témy.", ids: ["scholar", "s2", "openalex"] },
+          { t: "Citačné databázy (platené, cez školu alebo univerzitu)", x: "Kvalitné časopisy a citačné väzby.", ids: ["wos", "scopus"] },
+          { t: "Overovanie citácií, DOI a časopisov", x: "Tvoj hlavný nástroj kontroly.", ids: ["crossref", "doaj"] },
+          { t: "Oficiálne štatistiky", x: "Čísla a medzinárodné porovnania.", ids: ["eurostat", "susr"] },
+          { t: "Správy a politiky inštitúcií", ids: ["inst"] },
+          { t: "Knižnica a odborná pomoc", ids: ["ukzu"] },
+        ],
+      },
     ],
     example: [
       {
         t: "example", title: "Praktický príklad: téma „AI vo vzdelávaní zamestnancov“", blocks: [
           { t: "p", x: "Ako vyzerá cesta od otázky k zdrojom, ak použiješ **viac nástrojov**? Toto je ukážka, nie jediný správny postup." },
           {
-            t: "steps", items: [
+            t: "reveal", label: "Ukáž ďalší krok", items: [
               { h: "Orientácia (Semantic Scholar alebo Google Scholar)", x: "Zadáš anglické pojmy (modul 3). Čítaš nadpisy a abstrakty, všímaš si, **ktoré pojmy sa opakujú** (napr. „workplace learning“)." },
               { h: "Overenie jedného zistenia (Crossref)", x: "Pri zaujímavom článku (napr. Callari & Puppione, 2025) otvoríš jeho DOI a porovnáš autorov, rok a časopis." },
               { h: "Čísla (Eurostat)", x: "Chceš doložiť, aká časť dospelých sa vzdeláva: nájdeš dataset `trng_lfse_01`, nastavíš krajinu a rok a zapíšeš si definíciu ukazovateľa." },
@@ -75,7 +81,7 @@
       { t: "widget", name: "toolPicker" },
       {
         t: "mq", id: "m2-q1", q: "Od AI máš DOI a chceš rýchlo zistiť, či publikácia existuje a či sa autori, rok a časopis zhodujú s citáciou. Čo použiješ?",
-        opts: ["Web of Science (bez prístupu)", "Crossref alebo odkaz doi.org", "Wikipédiu", "ChatGPT: opýtaš sa, či to je správne"], correct: 1,
+        opts: ["Web of Science (bez prístupu)", "Wikipédiu", "ChatGPT: opýtaš sa, či to je správne", "Crossref alebo odkaz doi.org"], correct: 3,
         why: "Crossref ukladá metadáta, ktoré zadali vydavatelia pri registrácii DOI. Tvoja kontrola je tým nezávislá od AI. Chatbot by ti mohol „potvrdiť“ aj neexistujúci zdroj.",
       },
       {

@@ -47,8 +47,7 @@
         if (b) return show(b.getAttribute("data-id"));
         var op = e.target.closest("[data-open]");
         if (op) {
-          var card = document.getElementById("tool-" + op.getAttribute("data-open"));
-          if (card) { card.open = true; card.scrollIntoView({ behavior: "smooth", block: "start" }); }
+          MZ.openTool(op.getAttribute("data-open"));
         }
       });
       if (sel) show(sel);

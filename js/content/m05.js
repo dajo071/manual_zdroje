@@ -32,15 +32,7 @@
       { t: "h3", x: "Fáza 1: overenie existencie" },
       { t: "fig", name: "verify", cap: "Ak citáciu nevieš nájsť vlastným vyhľadávaním, zdroj nepoužívaj, nech znie akokoľvek vierohodne." },
       { t: "h3", x: "Fáza 2: 10 kritérií" },
-      {
-        t: "html", x: (function () {
-          var rows = MZ.criteria.map(function (c) {
-            var U = MZ.util;
-            return "<tr><th scope='row'>" + c.n + ". " + U.esc(c.name) + "</th><td>" + U.inl(c.q) + "</td><td>" + U.inl(c.where) + "</td><td>" + U.inl(c.red) + "</td><td>" + U.inl(c.green) + "</td></tr>";
-          }).join("");
-          return '<div class="tbl-wrap"><table><caption class="sr">Desať kritérií dôveryhodnosti zdroja</caption><thead><tr><th scope="col">Kritérium</th><th scope="col">Otázka</th><th scope="col">Kde to zistíš</th><th scope="col">Varovný signál</th><th scope="col">Dobrý signál</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
-        })(),
-      },
+      { t: "widget", name: "criteriaTiles" },
       { t: "p", x: "Pri väčšine zdrojov **nezistíš všetko naraz**. Keď sa ti niečo nepodarí overiť, zapíš „neviem“ a skús to ďalším krokom. Dôležité je poctivo rozlíšiť **overené**, **neoverené** a **rizikové**.", tag: "metodika" },
 
       { t: "h3", x: "Dôležité pojmy" },
@@ -86,7 +78,7 @@
       { t: "h3", x: "Varovné signály a ich výklad" },
       { t: "callout", kind: "warn", title: "Jeden varovný signál ešte neznamená nedôveryhodný zdroj", x: "Nový časopis nemusí byť predátorský. Text s preklepmi môže napísať autor v cudzom jazyku. Webová správa môže byť bez DOI a pritom kvalitná. Zhodnoť **viac signálov spolu**, ak sa ti niečo nepáči, zisti viac." },
       {
-        t: "table", rowHead: true, head: ["Varovný signál", "Prečo varuje", "Prečo ešte nemusí ísť o problém"], cap: "Varovné signály",
+        t: "table", as: "cards", rowHead: true, head: ["Varovný signál", "Prečo varuje", "Prečo ešte nemusí ísť o problém"], cap: "Varovné signály",
         rows: [
           ["Autor nie je uvedený", "nemáš koho overiť", "inštitúcia môže byť autorom (OECD, Eurostat)"],
           ["Časopis, ktorý nepoznáš", "môže ísť o nekvalitný alebo predátorský časopis", "nový, regionálny alebo špecializovaný časopis môže byť poctivý. Skontroluj redakčnú radu a ISSN"],
@@ -101,9 +93,11 @@
     example: [
       {
         t: "example", title: "Praktický príklad: posúdenie skutočného článku podľa 10 kritérií", blocks: [
+          { t: "widget", name: "articleEval" },
+          { t: "callout", kind: "tip", title: "Dobrý zdroj nemusí spĺňať všetko", x: "Žiadny z ukážkových zdrojov nespĺňa každé kritérium a odborná správa dokonca nemá časopis, ktorý by sa dal hodnotiť. Rozhoduje **účel**: pri kľúčovom dôkaze sú prísnejšie kritériá metodika a transparentnosť, pri číselnom údaji autor a definícia, pri námete objektivita. Hodnotenie preto vždy rob vzhľadom na to, **na čo zdroj použiješ**." },
           { t: "p", x: "Posúdime **Callari & Puppione (2025)**, *Journal of Workplace Learning*, 37(3), 266–283, DOI `10.1108/JWL-11-2024-0258`. Údaje vychádzajú z Crossrefu a abstraktu. Čo som z nich **nevedel zistiť**, je poctivo označené ako „neviem“." },
           {
-            t: "table", rowHead: true, head: ["Kritérium", "Zistenie", "Hodnotenie"], cap: "Ukážkové hodnotenie 10 kritérií",
+            t: "table", fold: "Podrobný rozbor jedného článku (Callari & Puppione, 2025)", rowHead: true, head: ["Kritérium", "Zistenie", "Hodnotenie"], cap: "Ukážkové hodnotenie 10 kritérií",
             rows: [
               ["1. Autor", "Tiziana C. Callari a Lucia Puppione (Crossref). Pracovisko a ich ďalšie publikácie som neoveril", "**neviem** (dohľadaj)"],
               ["2. Vydavateľ", "Emerald (podľa Crossrefu)", "áno"],
@@ -139,12 +133,12 @@
       },
       {
         t: "mq", id: "m5-q2", q: "Článok má viac ako 2 000 citácií, ale je v Crossrefe označený ako RETRACTED. Čo to znamená?",
-        opts: ["Je to najspoľahlivejší zdroj, lebo ho veľa ľudí cituje", "Vysoký počet citácií nezaručuje pravdivosť. Stiahnutý článok sa nesmie použiť ako dôkaz", "Citácie sú vymyslené", "Znamená to, že článok je nový"], correct: 1,
+        opts: ["Je to najspoľahlivejší zdroj, lebo ho veľa ľudí cituje", "Citácie sú vymyslené", "Znamená to, že článok je nový", "Vysoký počet citácií nezaručuje pravdivosť. Stiahnutý článok sa nesmie použiť ako dôkaz"], correct: 3,
         why: "Citácie merajú pozornosť, nie správnosť. Retraction (stiahnutie) znamená, že časopis oficiálne vyhlásil, že práca nemá byť považovaná za spoľahlivý zdroj. Pozri oznámenie o stiahnutí.",
       },
       {
         t: "mq", id: "m5-q3", q: "Časopis ti pošle e-mail so zárukou publikácie do troch dní za poplatok. Ako postupuješ?",
-        opts: ["Okamžite publikuješ, je to rýchle", "Nepoužiješ ho ako dôkaz a pozrieš viac kritérií (redakčná rada, recenzia, ISSN, DOAJ, spôsob oslovenia). Silné varovanie", "Pošleš e-mail kamarátom", "Zaplatíš a skontroluješ neskôr"], correct: 1,
+        opts: ["Okamžite publikuješ, je to rýchle", "Pošleš e-mail kamarátom", "Nepoužiješ ho ako dôkaz a pozrieš viac kritérií (redakčná rada, recenzia, ISSN, DOAJ, spôsob oslovenia). Silné varovanie", "Zaplatíš a skontroluješ neskôr"], correct: 2,
         why: "Garantované prijatie a extrémna rýchlosť sú typické znaky predátorských praktík. Konsenzuálna definícia hovorí aj o agresívnom a bezcieľnom oslovovaní. Skontroluj viac signálov.",
       },
       {

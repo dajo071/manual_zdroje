@@ -170,6 +170,34 @@
       verified: "Overené 27. 11. 2026: stránka sa v automatickom nástroji nenačítala (ochrana proti robotom, HTTP 403); existencia DOAJ a záznamy článkov (napr. doaj.org/article/…) sa objavili vo vyhľadávaní. Funkcie over v prehliadači.",
     },
 
+    /* ====================== MODUL 7: nástroje na citovanie ====================== */
+    {
+      id: "zotero", abbr: "Zo", name: "Zotero", url: "https://www.zotero.org/", host: "zotero.org",
+      sub: "Bezplatný nástroj na správu zdrojov a citácií (open source)",
+      access: [a("free", "Zdarma, open source"), a("mixed", "Synchronizácia: účet")],
+      rows: [
+        ["Na čo slúži", "Ukladá zdroje (aj PDF) do tvojej knižnice a z nich vytvára citácie v texte a zoznam literatúry v zvolenom štýle. Hodí sa na dlhšie projekty s desiatkami zdrojov."],
+        ["Ako s ním začať", ["Nainštaluj aplikáciu Zotero a do prehliadača doplnok **Zotero Connector** (podľa informačných stránok je dostupný pre Chrome, Firefox, Edge a Safari).", "Pri otvorenom článku alebo webe klikni na ikonu doplnku: údaje sa uložia do knižnice.", "**Skontroluj uložené údaje** (autori, rok, časopis, DOI). Doplnok niekedy zachytí chybu alebo neúplný záznam.", "Pri tvorbe zoznamu literatúry zvoľ štýl, ktorý vyžaduje tvoja škola (ISO 690, APA 7)."], "ol"],
+        ["Štýly citovania", "Zotero formátuje citácie pomocou štýlov v jazyku CSL a ďalšie štýly sa dajú pridať z repozitára štýlov. **Dostupnosť štýlu ISO 690 a jeho presný variant som z oficiálnych stránok neoveril.** Vyhľadaj ho v repozitári a porovnaj výsledok so vzorom zo svojej školy."],
+        ["Obmedzenia", ["Vygenerovaný záznam môže mať chyby (neúplné metadáta z webu). Vždy ho skontroluj, napr. v Crossrefe.", "Štýl ISO 690 existuje vo viacerých variantoch (podľa škôl). Zvoľ ten, ktorý škola vyžaduje.", "Inštalácia aplikácie môže byť na školských počítačoch obmedzená."]],
+        ["Cena a účet", "Podľa informačných stránok je Zotero bezplatný a open source. Účet je potrebný najmä na synchronizáciu medzi zariadeniami a väčšie úložisko môže byť spoplatnené. **Ceny a podmienky som neoveril, pozri oficiálnu stránku.**"],
+      ],
+      verified: "Čiastočne overené 30. 11. 2026: opis (open source, Zotero Connector, štýly CSL) podľa informačných stránok a knižničných príručiek (vyhľadávanie). Podmienky, ceny a štýl ISO 690 neoverené z oficiálnych stránok.",
+    },
+    {
+      id: "mybib", abbr: "MB", name: "MyBib", url: "https://www.mybib.com/", host: "mybib.com",
+      sub: "Online generátor citácií, základ bez povinnej registrácie",
+      access: [a("free", "Základ zdarma"), a("mixed", "Účet voliteľný")],
+      rows: [
+        ["Na čo slúži", "Rýchlo vytvorí citáciu a zoznam literatúry zo zadaného odkazu, DOI alebo ručne zadaných údajov. Vhodný na krátke práce s niekoľkými zdrojmi."],
+        ["Ako ho použiť", ["Otvor MyBib a zvoľ štýl citovania.", "Vlož odkaz, DOI alebo názov zdroja, alebo údaje zadaj ručne.", "Pridaj záznam do bibliografie, **skontroluj a uprav ho**, potom ho skopíruj do dokumentu."], "ol"],
+        ["Štýly citovania", "Podľa informačných stránok ponúka APA, MLA, Harvard a ďalšie štýly (uvádzaný počet štýlov sa v zdrojoch líši). **Či obsahuje ISO 690 a v ktorom variante, som neoveril.** Ak ho nenájdeš, použi Zotero alebo vzor z tohto manuálu."],
+        ["Obmedzenia", ["Údaje sa načítavajú automaticky z webu a môžu byť neúplné alebo chybné.", "Vygenerovaná citácia nemusí zodpovedať presne tvaru, ktorý vyžaduje tvoja škola.", "Je to online služba: nevkladaj osobné údaje a pozri si podmienky služby."]],
+        ["Cena a účet", "Podľa informačných stránok sa základné funkcie dajú používať zdarma a bez účtu, registrácia je voliteľná (napr. ukladanie citácií). **Platené tarify a presné podmienky som neoveril.**"],
+      ],
+      verified: "Čiastočne overené 30. 11. 2026: opis (zdarma, bez povinného účtu, APA/MLA/Harvard) podľa knižničných príručiek a recenzií (vyhľadávanie). ISO 690 a podmienky služby neoverené z oficiálnych stránok.",
+    },
+
     /* ====================== MODUL 4: AI nástroje ====================== */
     {
       id: "chatgpt", abbr: "GPT", name: "ChatGPT (OpenAI)", url: "https://chatgpt.com/", host: "chatgpt.com",
