@@ -1,0 +1,29 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=common.css>
+<style>
+body{background:radial-gradient(ellipse at 75% 40%,#0f2342 0,#060b14 55%,#03060b 100%);position:relative}
+canvas{position:absolute;inset:0}
+.top{position:absolute;left:0;top:0;width:1920px;height:130px;background:var(--red);box-shadow:0 8px 40px rgba(0,0,0,.5)}
+.top .logo{left:120px;top:10px}
+.kick{position:absolute;left:120px;top:330px;font-weight:600;font-size:28px;letter-spacing:.2em;color:#ff6b6e;text-transform:uppercase}
+h1{position:absolute;left:112px;top:385px;font-weight:700;font-size:136px;line-height:1.07;color:#fff;letter-spacing:-.01em}
+.rule{position:absolute;left:120px;top:700px;width:256px;height:4px;background:var(--red-b);box-shadow:0 0 24px var(--red-b)}
+.url{position:absolute;left:120px;bottom:70px;font-size:28px;color:#8fa0b8;font-weight:500}
+</style>
+<canvas id=c width=1920 height=1080></canvas>
+<div class=top><img class=logo src="../../../assets/branding/logo-na-web-white.png"></div>
+<div class=kick>Vysvetľujúce video</div><h1>Elektronická<br>fakturácia</h1><div class=rule></div>
+<div class=url>www.jrgroup.eu</div>
+<script>
+let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+const c=document.getElementById('c').getContext('2d');const N=[];
+for(let i=0;i<70;i++)N.push({x:1000+r()*920,y:150+r()*880,z:r()});
+c.lineWidth=1.2;
+for(const a of N)for(const b of N){const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<190&&a!==b){c.strokeStyle=`rgba(130,170,230,${.28*(1-d/190)})`;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke()}}
+for(const n of N){c.fillStyle=`rgba(170,205,255,${.35+.5*n.z})`;c.beginPath();c.arc(n.x,n.y,2+3*n.z,0,7);c.fill()}
+// highlighted route (abstract data flow between 4 nodes, no claims)
+const P=[[1180,720],[1420,560],[1650,640],[1760,400]];
+c.strokeStyle='#ff4a4e';c.lineWidth=4;c.shadowColor='#ff4a4e';c.shadowBlur=24;c.beginPath();P.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke();c.shadowBlur=0;
+function doc(x,y,w,col){c.save();c.translate(x,y);c.fillStyle='#fff';c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=26;c.beginPath();c.roundRect(-w/2,-w*.65,w,w*1.3,10);c.fill();c.shadowBlur=0;c.fillStyle=col;c.fillRect(-w/2+14,-w*.65+18,w*.4,9);c.fillStyle='#d5dbe3';for(let i=0;i<3;i++)c.fillRect(-w/2+14,-w*.65+46+i*18,w-28,7);c.restore()}
+P.forEach(([x,y])=>{c.fillStyle='#0b1a33';c.strokeStyle='#ff4a4e';c.lineWidth=3;c.beginPath();c.arc(x,y,16,0,7);c.fill();c.stroke()});
+doc(1420,560,92,'#BD2428');
+</script>
